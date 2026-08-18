@@ -182,7 +182,14 @@ export const api = {
       ),
   },
   pricing: {
-    overview: () => request<{ basePerHour: number; currency: string; rules: PriceRule[] }>('/pricing/overview'),
+    overview: () =>
+      request<{
+        currency: string;
+        minBookingMinutes: number;
+        maxBookingMinutes: number;
+        rules: Array<{ name: string; type: PriceRule['ruleType']; multiplier: number }>;
+        hasBaseRate: boolean;
+      }>('/pricing/overview'),
     rules: () => request<PriceRule[]>('/pricing/rules'),
     createRule: (payload: Partial<PriceRule>) =>
       request<PriceRule>('/pricing/rules', { method: 'POST', body: JSON.stringify(payload) }),

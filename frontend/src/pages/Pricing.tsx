@@ -10,15 +10,24 @@ const TYPE_LABEL: Record<string, string> = {
   COURT_MULTIPLIER: 'Court',
 };
 
+interface Overview {
+  currency: string;
+  minBookingMinutes: number;
+  maxBookingMinutes: number;
+  rules: Array<{ name: string; type: PriceRule['ruleType']; multiplier: number }>;
+  hasBaseRate: boolean;
+}
+
 export function Pricing() {
-  const [data, setData] = useState<{ basePerHour: number; currency: string; rules: PriceRule[] } | null>(null);
+  const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     api.pricing.overview().then(setData).catch((e) => setError(e.message));
   }, []);
 
-  const active = (data?.rules ?? []).filter((r) => r.active);
+  const baseRule = data?.rules.find((r) => r.type === 'BASE_RATE');
+  const mods = (data?.rules ?? []).filter((r) => r.type !== 'BASE_RATE');
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 animate-fade-in">
@@ -33,43 +42,28 @@ export function Pricing() {
       {data && (
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
           <div className="card p-8">
-            <p className="label">Base rate</p>
+            <p className="label">{TYPE_LABEL.BASE_RATE}</p>
             <p className="font-display text-5xl font-black text-white">
-              {fmtMoney(data.basePerHour, data.currency)}
+              {fmtMoney(baseRule?.multiplier ?? 0, data.currency)}
             </p>
             <p className="muted mt-2">per court, per hour. Applies off-peak on weekdays.</p>
           </div>
 
-          {active
-            .filter((r) => r.ruleType !== 'BASE_RATE')
-            .map((r) => (
-              <div key={r.id} className="card p-8">
-                <p className="label">{TYPE_LABEL[r.ruleType]}</p>
-                <p className="font-display text-3xl font-bold text-white">
-                  ×{Number(r.multiplier)}
-                </p>
-                <p className="muted mt-2">
-                  {r.ruleType === 'TIME_OF_DAY' && (
-                    <>Weekdays {r.startTime}–{r.endTime}</>
-                  )}
-                  {r.ruleType === 'DAY_OF_WEEK' && (
-                    <>Weekends (Sat & Sun), all day</>
-                  )}
-                  {r.ruleType === 'DURATION' && r.minDurationMinutes === 120 && (
-                    <>Sessions of 120 minutes or longer</>
-                  )}
-                  {r.ruleType === 'COURT_MULTIPLIER' && <>Premium court surcharge</>}
-                </p>
-              </div>
-            ))}
+          {mods.map((r) => (
+            <div key={r.type + r.name} className="card p-8">
+              <p className="label">{TYPE_LABEL[r.type]}</p>
+              <p className="font-display text-3xl font-bold text-white">×{r.multiplier}</p>
+              <p className="muted mt-2">{r.name.toLowerCase()}</p>
+            </div>
+          ))}
 
           <div className="card p-8 sm:col-span-2">
             <p className="label">How it stacks</p>
             <p className="text-sm leading-relaxed text-slate-300">
               Multipliers combine multiplicatively. Example: a 120-minute session on
               Saturday at 19:00 runs through base × weekend (×1.15) × long-session
-              (×0.95). Official rates are set by the club and shown on every booking
-              confirmation.
+              (×0.95). Sessions run {data.minBookingMinutes}–{data.maxBookingMinutes} minutes.
+              Official rates are set by the club and shown on every booking confirmation.
             </p>
           </div>
         </div>
