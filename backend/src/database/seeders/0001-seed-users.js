@@ -50,7 +50,14 @@ module.exports = {
       },
     ];
 
-    await queryInterface.bulkInsert('users', users, {});
+    const rows = await queryInterface.sequelize.query('SELECT id FROM users', {
+      type: queryInterface.sequelize.QueryTypes.SELECT,
+    });
+    const existing = new Set(rows.map((r) => r.id));
+    const missing = users.filter((u) => !existing.has(u.id));
+    if (missing.length) {
+      await queryInterface.bulkInsert('users', missing, {});
+    }
   },
 
   async down(queryInterface) {
