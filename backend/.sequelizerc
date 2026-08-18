@@ -1,0 +1,8 @@
+require('ts-node/register');
+
+module.exports = {
+  'config': './src/config/sequelize-cli.config.js',
+  'migrations-path': './src/database/migrations',
+  'seeders-path': './src/database/seeders',
+  'models-path': './src/database/models',
+};

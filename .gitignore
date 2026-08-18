@@ -1,0 +1,10 @@
+node_modules/
+dist/
+**/data/*.sqlite
+**/data/*.sqlite-journal
+*.sqlite
+*.sqlite-journal
+*.tsbuildinfo
+.env
+frontend/dist/
+frontend/tsconfig.tsbuildinfo

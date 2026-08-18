@@ -1,0 +1,116 @@
+export const ROLES = {
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  STAFF: 'STAFF',
+  CUSTOMER: 'CUSTOMER',
+} as const;
+
+export type Role = (typeof ROLES)[keyof typeof ROLES];
+
+export const USER_ROLES: Role[] = Object.values(ROLES);
+
+export const BOOKING_STATUS = {
+  HELD: 'HELD',
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  EXPIRED: 'EXPIRED',
+  REFUNDED: 'REFUNDED',
+} as const;
+
+export type BookingStatus = (typeof BOOKING_STATUS)[keyof typeof BOOKING_STATUS];
+
+/** Statuses that occupy a court slot (exclude blocked time from availability). */
+export const ACTIVE_BOOKING_STATUSES: BookingStatus[] = [
+  BOOKING_STATUS.HELD,
+  BOOKING_STATUS.PENDING,
+  BOOKING_STATUS.CONFIRMED,
+];
+
+export const PAYMENT_STATUS = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  PAID: 'PAID',
+  FAILED: 'FAILED',
+  REFUNDED: 'REFUNDED',
+} as const;
+
+export type PaymentStatus = (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
+
+export const COURT_STATUS = {
+  AVAILABLE: 'AVAILABLE',
+  MAINTENANCE: 'MAINTENANCE',
+  CLOSED: 'CLOSED',
+} as const;
+
+export type CourtStatus = (typeof COURT_STATUS)[keyof typeof COURT_STATUS];
+
+export const BOOKING_SOURCE = {
+  CUSTOMER: 'CUSTOMER',
+  STAFF: 'STAFF',
+} as const;
+
+export type BookingSource = (typeof BOOKING_SOURCE)[keyof typeof BOOKING_SOURCE];
+
+export const PAYMENT_PROVIDER = {
+  MOCK: 'MOCK',
+  STRIPE: 'STRIPE',
+} as const;
+
+export type PaymentProviderName = (typeof PAYMENT_PROVIDER)[keyof typeof PAYMENT_PROVIDER];
+
+export interface PriceRuleTypeValues {
+  BASE_RATE: 'BASE_RATE';
+  TIME_OF_DAY: 'TIME_OF_DAY';
+  DAY_OF_WEEK: 'DAY_OF_WEEK';
+  DURATION: 'DURATION';
+  COURT_MULTIPLIER: 'COURT_MULTIPLIER';
+}
+
+export const PRICE_RULE_TYPE: PriceRuleTypeValues = {
+  BASE_RATE: 'BASE_RATE',
+  TIME_OF_DAY: 'TIME_OF_DAY',
+  DAY_OF_WEEK: 'DAY_OF_WEEK',
+  DURATION: 'DURATION',
+  COURT_MULTIPLIER: 'COURT_MULTIPLIER',
+};
+
+export type PriceRuleType = PriceRuleTypeValues[keyof PriceRuleTypeValues];
+
+export const AUDIT_ACTION = {
+  BOOKING_CREATED: 'BOOKING_CREATED',
+  BOOKING_CANCELLED: 'BOOKING_CANCELLED',
+  BOOKING_RESCHEDULED: 'BOOKING_RESCHEDULED',
+  PAYMENT_REFUNDED: 'PAYMENT_REFUNDED',
+  PRICING_UPDATED: 'PRICING_UPDATED',
+  COURT_UPDATED: 'COURT_UPDATED',
+  COURT_BLOCKED: 'COURT_BLOCKED',
+  COURT_BLOCK_REMOVED: 'COURT_BLOCK_REMOVED',
+  USER_ROLE_CHANGED: 'USER_ROLE_CHANGED',
+  USER_ACTIVATED: 'USER_ACTIVATED',
+  USER_DEACTIVATED: 'USER_DEACTIVATED',
+  SETTINGS_UPDATED: 'SETTINGS_UPDATED',
+} as const;
+
+export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];
+
+export const NOTIFICATION_TYPE = {
+  EMAIL_VERIFICATION: 'EMAIL_VERIFICATION',
+  PASSWORD_RESET: 'PASSWORD_RESET',
+  BOOKING_CONFIRMED: 'BOOKING_CONFIRMED',
+  PAYMENT_RECEIPT: 'PAYMENT_RECEIPT',
+  BOOKING_CANCELLED: 'BOOKING_CANCELLED',
+  BOOKING_RESCHEDULED: 'BOOKING_RESCHEDULED',
+  BOOKING_REMINDER: 'BOOKING_REMINDER',
+  HOLD_EXPIRED: 'HOLD_EXPIRED',
+} as const;
+
+export type NotificationType = (typeof NOTIFICATION_TYPE)[keyof typeof NOTIFICATION_TYPE];
+
+export const NOTIFICATION_CHANNEL = {
+  EMAIL: 'EMAIL',
+  IN_APP: 'IN_APP',
+} as const;
+
+export type NotificationChannelName =
+  (typeof NOTIFICATION_CHANNEL)[keyof typeof NOTIFICATION_CHANNEL];
