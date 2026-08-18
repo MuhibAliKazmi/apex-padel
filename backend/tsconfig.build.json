@@ -3,7 +3,9 @@
   "compilerOptions": {
     "rootDir": "./src",
     "declaration": false,
-    "sourceMap": true
+    "sourceMap": true,
+    "incremental": false,
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.build.tsbuildinfo"
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "test"]
