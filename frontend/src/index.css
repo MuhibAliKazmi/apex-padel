@@ -238,6 +238,10 @@ body {
 .game-frame {
   position: absolute;
   inset: 0;
+  opacity: 0;
+}
+.game-frame:first-child {
+  opacity: 1;
 }
 .game-frame img {
   width: 100%;
@@ -263,11 +267,32 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Line masks: the mask parent (`data-lm`, unclipped — IO can see it) reveals
+   its clipped line child when it enters the viewport. */
+[data-lm] .lm-line {
+  transform: translateY(110%);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-lm].is-in .lm-line {
+  transform: none;
+}
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] {
     opacity: 1;
     transform: none;
+    transition: none;
   }
+  [data-lm] .lm-line {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* The court-line draw is GSAP-gated on desktop; render it drawn by default so
+   every non-desktop-reduced-motion context shows the court line. */
+#court-line {
+  stroke-dashoffset: 0;
 }
 
 /* Slow zoom for pinned imagery (driven by scroll scrub via GSAP). */

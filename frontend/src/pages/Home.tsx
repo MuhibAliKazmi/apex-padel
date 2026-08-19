@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { api, fmtMoney, todayLocal } from '../lib/api';
 import type { Court } from '../lib/types';
 import { IMG } from '../lib/images';
+import { useReveal } from '../lib/useReveal';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,7 +33,7 @@ const FRAMES = [
 ];
 
 export function Home() {
-  const root = useRef<HTMLDivElement>(null);
+  const root = useReveal<HTMLDivElement>();
   const [courts, setCourts] = useState<Court[]>([]);
   const [nextSlot, setNextSlot] = useState<{ courtName: string; time: string; price: string } | null>(null);
   const [frameIdx, setFrameIdx] = useState(0);
@@ -53,6 +54,9 @@ export function Home() {
           time: new Date(first.slot.startUtc).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }),
           price: fmtMoney(first.slot.price, first.slot.currency),
         });
+      })
+      .then(() => {
+        requestAnimationFrame(() => ScrollTrigger.refresh());
       })
       .catch(() => {});
   }, []);
@@ -85,15 +89,6 @@ export function Home() {
             ),
         });
 
-        gsap.utils.toArray<Element>('[data-lm]').forEach((line) => {
-          gsap.to(line, {
-            yPercent: 0,
-            duration: 0.9,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: line.parentElement, start: 'top 88%', once: true },
-          });
-        });
-
         gsap.utils.toArray<HTMLElement>('[data-para]').forEach((wrap) => {
           const img = wrap.querySelector('img');
           if (!img) return;
@@ -107,16 +102,6 @@ export function Home() {
             },
           );
         });
-
-        gsap.fromTo(
-          '#court-line',
-          { strokeDashoffset: 1 },
-          {
-            strokeDashoffset: 0,
-            ease: 'none',
-            scrollTrigger: { trigger: '#the-court', start: 'top 80%', end: 'top 25%', scrub: true },
-          },
-        );
 
         const frames = gsap.utils.toArray<HTMLElement>('.game-frame');
         frames.forEach((f, i) => gsap.set(f, { autoAlpha: i === 0 ? 1 : 0, scale: i === 0 ? 1 : 1.05 }));
@@ -139,12 +124,39 @@ export function Home() {
       });
 
       mm.add('(max-width: 767px)', () => {
-        gsap.set('[data-lm]', { yPercent: 0 });
         gsap.set('[data-rv]', { autoAlpha: 1, y: 0 });
       });
     }, root);
 
     return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    // Signature court-line draw: scroll-driven, rect math measured per frame so
+    // late-rendered court rows can never desync the draw zone.
+    const section = document.getElementById('the-court');
+    const line = document.getElementById('court-line');
+    if (!section || !line) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(min-width: 768px)').matches) return;
+    let raf = 0;
+    const draw = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const t = Math.min(1, Math.max(0, (vh * 0.8 - section.getBoundingClientRect().top) / (vh * 0.6)));
+      line.style.strokeDashoffset = String(1 - t);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+    draw();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => {
@@ -214,8 +226,8 @@ export function Home() {
         <div className="mx-auto max-w-7xl px-4 py-28 sm:px-6 sm:py-40">
           <p className="eyebrow" data-rv>01 — The club</p>
           <h2 className="display-big mt-8">
-            <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>Padel, played</span></span>
-            <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>properly.</span></span>
+            <span className="block overflow-hidden" data-lm><span className="block lm-line">Padel, played</span></span>
+            <span className="block overflow-hidden" data-lm><span className="block lm-line">properly.</span></span>
           </h2>
           <div className="mt-12 grid gap-8 lg:grid-cols-2">
             <p className="max-w-lg text-lg leading-relaxed text-slate-300" data-rv>
@@ -273,10 +285,10 @@ export function Home() {
             <div>
               <p className="eyebrow" data-rv>03 — The court</p>
               <h2 className="display-big mt-8">
-                <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>Four courts.</span></span>
-                <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>Live availability.</span></span>
+                <span className="block overflow-hidden" data-lm><span className="block lm-line">Four courts.</span></span>
+                <span className="block overflow-hidden" data-lm><span className="block lm-line">Live availability.</span></span>
                 <span className="text-court-400">
-                  <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>You pick.</span></span>
+                  <span className="block overflow-hidden" data-lm><span className="block lm-line">You pick.</span></span>
                 </span>
               </h2>
             </div>
@@ -371,9 +383,9 @@ export function Home() {
         <div className="mx-auto max-w-7xl px-4 py-32 sm:px-6 sm:py-44">
           <p className="eyebrow" data-rv>05 — Book</p>
           <h2 className="display-hero mt-8 text-dusk">
-            <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>Your</span></span>
-            <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>court is</span></span>
-            <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>waiting.</span></span>
+            <span className="block overflow-hidden" data-lm><span className="block lm-line">Your</span></span>
+            <span className="block overflow-hidden" data-lm><span className="block lm-line">court is</span></span>
+            <span className="block overflow-hidden" data-lm><span className="block lm-line">waiting.</span></span>
           </h2>
 
           {nextSlot && (

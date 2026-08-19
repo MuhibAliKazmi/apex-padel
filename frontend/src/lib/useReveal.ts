@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Adds `.is-in` to elements carrying `data-reveal` when they enter the
- * viewport. The reveal styles live in index.css; this hook powers the
- * restrained reveals used on internal pages (Courts, Pricing, Contact).
+ * Adds `.is-in` to elements carrying `data-reveal` or `data-lm` when they
+ * enter the viewport. The reveal styles live in index.css; this hook powers
+ * the restrained reveals used across the public pages.
  */
 export function useReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -11,8 +11,9 @@ export function useReveal<T extends HTMLElement>() {
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
+    const targets = () => root.querySelectorAll('[data-reveal], [data-lm]');
     if (typeof IntersectionObserver === 'undefined') {
-      root.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-in'));
+      targets().forEach((el) => el.classList.add('is-in'));
       return;
     }
     const io = new IntersectionObserver(
@@ -26,7 +27,7 @@ export function useReveal<T extends HTMLElement>() {
       },
       { rootMargin: '0px 0px -10% 0px' },
     );
-    root.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+    targets().forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 
