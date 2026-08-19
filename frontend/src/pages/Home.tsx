@@ -315,16 +315,24 @@ export function Home() {
             <div className="card mt-14 p-10 text-center text-slate-400">Loading courts…</div>
           )}
           <div className="mt-14 border-t border-surface-3">
-            {courts.map((c) => (
+            {courts.map((c, i) => (
               <Link
                 to="/book"
                 key={c.id}
-                className="group grid gap-3 border-b border-surface-3 py-7 transition-colors hover:bg-surface-2/50 sm:grid-cols-[110px_1fr_auto_auto] sm:items-center"
+                className="group grid gap-3 border-b border-surface-3 py-7 transition-colors hover:bg-surface-2/50 sm:grid-cols-[96px_1fr_auto_auto] sm:items-center"
                 data-rv
               >
-                <span className="font-display text-3xl font-extrabold text-surface-3 transition-colors group-hover:text-court-400">
-                  {String(c.courtNo).padStart(2, '0')}
-                </span>
+                <div className="relative h-16 w-24 overflow-hidden sm:h-14 sm:w-24">
+                  <img
+                    src={c.imageUrl ?? IMG.courtThumbs[i % IMG.courtThumbs.length]}
+                    alt={c.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="absolute bottom-0 left-0 bg-surface/80 px-1.5 py-0.5 font-display text-lg font-extrabold leading-none text-white">
+                    {String(c.courtNo).padStart(2, '0')}
+                  </span>
+                </div>
                 <div>
                   <p className="font-display text-2xl font-bold uppercase tracking-tight text-white">
                     {c.name}

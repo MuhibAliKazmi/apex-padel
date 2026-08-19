@@ -65,6 +65,7 @@ export class Court extends Model<CourtAttributes, CourtCreationAttributes> {
     return {
       id: this.id,
       name: this.name,
+      courtNo: this.sortOrder,
       description: this.description,
       type: this.type,
       status: this.status,

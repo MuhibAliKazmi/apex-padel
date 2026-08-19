@@ -28,6 +28,8 @@ export interface Court {
   status: 'AVAILABLE' | 'MAINTENANCE';
   priceMultiplier: number;
   description: string | null;
+  type: string | null;
+  imageUrl: string | null;
   features: string[];
   sortOrder: number;
 }
