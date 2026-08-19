@@ -1,27 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  --color-court-50: #ecfdf3;
-  --color-court-100: #d1fadf;
-  --color-court-200: #a7f3c0;
-  --color-court-300: #6ee7a0;
-  --color-court-400: #34d37e;
-  --color-court-500: #22c55e;
-  --color-court-600: #16a34a;
-  --color-court-700: #15803d;
-  --color-court-800: #166534;
-  --color-court-900: #14532d;
-  --color-court-950: #052e16;
+  /* Lime — the Apex accent. Fills, CTAs, availability. */
+  --color-court-100: #f2f7db;
+  --color-court-200: #dce9a3;
+  --color-court-300: #c9db6f;
+  --color-court-400: #b7d63a;
+  --color-court-500: #a5c42c;
+  --color-court-600: #8fa81e;
+  --color-court-700: #7c9318;
+  --color-court-800: #5f7412;
+  --color-court-900: #46540f;
+  --color-court-950: #2f3909;
 
-  --color-surface: #0d1013;
-  --color-surface-2: #151a1f;
-  --color-surface-3: #1e2530;
-  --color-line: #2b333d;
-  --color-ink: #e6e9ed;
-  --color-onaccent: #0c1a12;
+  --color-surface: #0f120e;
+  --color-surface-2: #151a14;
+  --color-surface-3: #1c231b;
+  --color-line: #2a3129;
+  --color-ink: #ece8dc;
+  --color-onaccent: #101407;
 
-  --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
-  --font-sans: "Barlow", system-ui, sans-serif;
+  /* Fixed dark chapters (both themes): the GAME + BOOKING climactic sections. */
+  --color-forest: #16241d;
+  --color-forest-2: #1c2c22;
+  --color-dusk: #edeade;
+  --color-duskm: #a9b3a5;
+
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
 }
 
@@ -29,42 +35,43 @@
   color-scheme: dark;
 }
 
+/* Warm paper theme — same semantic tokens, new values. */
 .light {
   color-scheme: light;
-  --color-surface: #f6f8f4;
-  --color-surface-2: #ffffff;
-  --color-surface-3: #e9eee9;
-  --color-line: #d5dbd4;
-  --color-ink: #17201b;
-  --color-onaccent: #062b12;
+  --color-surface: #f3f1ea;
+  --color-surface-2: #fcfbf7;
+  --color-surface-3: #e9e6da;
+  --color-line: #d6d2c2;
+  --color-ink: #171b14;
+  --color-onaccent: #101407;
 
-  --color-white: #16201a;
-  --color-slate-100: #2a3830;
-  --color-slate-200: #22302a;
-  --color-slate-300: #3c4b43;
-  --color-slate-400: #55635b;
-  --color-slate-500: #6d7b72;
-  --color-slate-600: #87948b;
-  --color-slate-700: #d3dad3;
-  --color-slate-800: #dde3dc;
-  --color-slate-900: #e6ebe4;
+  --color-white: #171b14;
+  --color-slate-100: #1c221b;
+  --color-slate-200: #2a312a;
+  --color-slate-300: #3c443c;
+  --color-slate-400: #59615a;
+  --color-slate-500: #7a8279;
+  --color-slate-600: #99a196;
+  --color-slate-700: #d9d5c8;
+  --color-slate-800: #e4e0d3;
+  --color-slate-900: #ece9de;
 
-  --color-court-200: #15803d;
-  --color-court-300: #15803d;
-  --color-court-400: #16a34a;
-  --color-court-700: #4ade80;
-  --color-court-800: #bbf7d0;
-  --color-court-900: #a7f3c0;
-  --color-court-950: #e0f5e6;
+  --color-court-200: #7c9318;
+  --color-court-300: #5f7412;
+  --color-court-400: #8fa81e;
+  --color-court-600: #8fa81e;
+  --color-court-700: #a9c24a;
+  --color-court-800: #cfe090;
+  --color-court-900: #dde9a8;
+  --color-court-950: #eaf1c6;
 
   --color-rose-300: #b91c1c;
-  --color-rose-800: #fecaca;
-  --color-rose-900: #fecdd3;
-  --color-rose-950: #fef2f2;
-
+  --color-rose-800: #efd3cb;
+  --color-rose-900: #f1dbd4;
+  --color-rose-950: #faf0ec;
   --color-emerald-300: #047857;
   --color-amber-300: #b45309;
-  --color-amber-800: #fde68a;
+  --color-amber-800: #f6e6c4;
   --color-sky-300: #0369a1;
   --color-violet-400: #7c3aed;
   --color-rose-200: #9f1239;
@@ -85,22 +92,13 @@ body {
 }
 
 ::selection {
-  background-color: var(--color-court-500);
-  color: #0d1013;
+  background-color: var(--color-court-400);
+  color: #101407;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-court-400);
   outline-offset: 2px;
-}
-
-/* Court-line motif used on the public home page. */
-.court-lines {
-  background-image: linear-gradient(var(--color-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at center, black 0%, transparent 72%);
-  opacity: 0.5;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -114,51 +112,69 @@ body {
   }
 }
 
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-in {
+  animation: page-in 0.4s ease-out;
+}
+
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-court-500 px-4 py-2.5 text-sm font-semibold text-onaccent transition-colors hover:bg-court-400 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-sm bg-court-500 px-5 py-3 text-sm font-bold uppercase tracking-[0.14em] text-onaccent transition-colors hover:bg-court-400 disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:border-court-500 hover:text-court-300 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-sm border border-line px-5 py-3 text-sm font-semibold text-slate-200 uppercase tracking-[0.14em] transition-colors hover:border-court-400 hover:text-court-300 disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-surface-3 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-surface-3 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-600 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-sm bg-rose-700 px-4 py-2.5 text-sm font-semibold text-dusk transition-colors hover:bg-rose-600 disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .card {
-    @apply rounded-lg border border-surface-3 bg-surface-2;
+    @apply rounded-md border border-surface-3 bg-surface-2;
   }
   .input {
-    @apply w-full rounded-md border border-line bg-surface-3 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-court-500;
+    @apply w-full rounded-sm border border-line bg-surface-3 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-court-500;
   }
   .label {
-    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500;
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500;
   }
   .chip {
-    @apply inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em];
   }
   .alert-danger {
-    @apply rounded-md border border-rose-800 bg-rose-950/40 px-4 py-3 text-sm text-rose-300;
+    @apply rounded-sm border border-rose-800 bg-rose-950/40 px-4 py-3 text-sm text-rose-300;
   }
   .alert-success {
-    @apply rounded-md border border-court-800 bg-court-950/30 px-4 py-3 text-sm text-court-300;
+    @apply rounded-sm border border-court-800 bg-court-950/30 px-4 py-3 text-sm text-court-300;
   }
 }
 
 @layer utilities {
   .page-title {
-    @apply font-display text-3xl font-semibold uppercase tracking-[0.02em] text-white;
+    @apply font-display text-3xl font-bold uppercase tracking-[0.01em] text-white;
   }
   .page-sub {
-    @apply mt-1 text-base text-slate-400;
+    @apply mt-2 text-base text-slate-400;
   }
   .eyebrow {
-    @apply font-display text-xs font-semibold uppercase tracking-[0.18em] text-court-400;
+    @apply font-display text-xs font-bold uppercase tracking-[0.28em] text-court-400;
+  }
+  .meta {
+    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500;
   }
   .stat-value {
-    @apply font-display text-3xl font-semibold text-white;
+    @apply font-display text-3xl font-bold text-white;
   }
   .stat-label {
     @apply text-xs text-slate-500;
@@ -166,9 +182,106 @@ body {
   .mono-ref {
     @apply font-mono text-xs tracking-wide;
   }
+  .display-hero {
+    @apply font-display text-[clamp(4rem,13vw,11rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em];
+  }
+  .display-big {
+    @apply font-display text-[clamp(2.5rem,7vw,5.5rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.01em];
+  }
 }
 
-/* Thin scrollbars for inner scroll areas keep the interface calm. */
+/* CTA arrow nudges on hover — the only button motion. */
+.cta-arrow {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+.btn-primary:hover .cta-arrow,
+.btn-outline:hover .cta-arrow {
+  transform: translateX(5px);
+}
+
+/* Editorial hairline frame + corner ticks used around imagery. */
+.hairline-frame {
+  position: relative;
+}
+.hairline-frame::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(236, 232, 220, 0.35);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Nav link underline grows from the left. */
+.nav-underline {
+  position: relative;
+}
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.nav-underline:hover::after,
+.nav-underline[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+/* Home GAME frames: full-stage layers crossfaded by scroll. */
+.game-frame {
+  position: absolute;
+  inset: 0;
+}
+.game-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Slot tiles on the booking page. */
+.slot-tile {
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.slot-tile[data-selected="true"] {
+  transform: scale(1.06);
+}
+
+/* Reveal-on-scroll for internal pages (IO-driven, CSS-rendered). */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-reveal].is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Slow zoom for pinned imagery (driven by scroll scrub via GSAP). */
+.media-crop {
+  overflow: hidden;
+}
+.media-crop > img {
+  will-change: transform;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Thin scrollbars. */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

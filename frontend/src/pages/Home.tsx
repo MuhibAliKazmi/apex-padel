@@ -1,166 +1,421 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { api, fmtMoney, todayLocal } from '../lib/api';
-import type { AvailabilitySlot, Court, CourtAvailability } from '../lib/types';
-import { useAuth } from '../lib/auth';
+import type { Court } from '../lib/types';
+import { IMG } from '../lib/images';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const FRAMES = [
+  {
+    no: '01',
+    title: 'The serve',
+    caption: 'Four championship courts, booked in seconds. The rest is up to you.',
+  },
+  {
+    no: '02',
+    title: 'The rally',
+    caption: 'Glass walls, premium turf, even lighting. Built so the ball keeps coming back.',
+  },
+  {
+    no: '03',
+    title: 'The point',
+    caption: 'Your slot is held server-side the moment you pick it. Paid and confirmed before you walk in.',
+  },
+  {
+    no: '04',
+    title: 'The match',
+    caption: 'Floodlit until 23:00, seven days a week. Bring your game.',
+  },
+];
 
 export function Home() {
-  const { user } = useAuth();
-  const [today, setToday] = useState<CourtAvailability[] | null>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [courts, setCourts] = useState<Court[]>([]);
-  const [error, setError] = useState('');
+  const [nextSlot, setNextSlot] = useState<{ courtName: string; time: string; price: string } | null>(null);
+  const [frameIdx, setFrameIdx] = useState(0);
+  const [showSticky, setShowSticky] = useState(false);
 
   useEffect(() => {
     Promise.all([api.availability.get(todayLocal(), 60), api.courts.list()])
-      .then(([avail, courtList]) => {
-        setToday(avail);
-        setCourts(courtList);
+      .then(([avail, list]) => {
+        setCourts(list);
+        const open = avail.filter((a) => !a.blocked && a.slots.length > 0);
+        if (!open.length) return;
+        const first = open
+          .map((a) => ({ a, slot: a.slots[0] }))
+          .sort((x, y) => x.slot.startUtc.localeCompare(y.slot.startUtc))[0];
+        const court = list.find((c) => c.id === first.a.court.id);
+        setNextSlot({
+          courtName: court?.name ?? first.a.court.name,
+          time: new Date(first.slot.startUtc).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }),
+          price: fmtMoney(first.slot.price, first.slot.currency),
+        });
       })
-      .catch((e) => setError(e.message));
+      .catch(() => {});
   }, []);
 
-  const firstSlot = (c: CourtAvailability): AvailabilitySlot | undefined => c.slots[0];
-  const openCourts = (today ?? []).filter((c) => !c.blocked);
-  const nextStart = openCourts.length
-    ? openCourts.map(firstSlot).filter(Boolean).sort((a, b) => a!.startUtc.localeCompare(b!.startUtc))[0]
-    : undefined;
-  const nextCourtName = nextStart
-    ? courts.find((c) => c.id === today?.find((a) => a.slots.some((s) => s.startUtc === nextStart.startUtc))?.court.id)?.name
-    : undefined;
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 768px)', () => {
+        const heroSt = {
+          trigger: '#hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        };
+        gsap.to('.hero-media', { yPercent: 16, scale: 1.1, ease: 'none', scrollTrigger: heroSt });
+        gsap.to('#hero-type', { autoAlpha: 0, y: -60, ease: 'none', scrollTrigger: heroSt });
+
+        ScrollTrigger.batch('[data-rv]', {
+          start: 'top 92%',
+          once: true,
+          onEnter: (els: Element[]) =>
+            gsap.fromTo(
+              els,
+              { autoAlpha: 0, y: 26 },
+              { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.08 },
+            ),
+        });
+
+        gsap.utils.toArray<Element>('[data-lm]').forEach((line) => {
+          gsap.to(line, {
+            yPercent: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: line.parentElement, start: 'top 88%', once: true },
+          });
+        });
+
+        gsap.utils.toArray<HTMLElement>('[data-para]').forEach((wrap) => {
+          const img = wrap.querySelector('img');
+          if (!img) return;
+          gsap.fromTo(
+            img,
+            { yPercent: -10 },
+            {
+              yPercent: 10,
+              ease: 'none',
+              scrollTrigger: { trigger: wrap, start: 'top bottom', end: 'bottom top', scrub: true },
+            },
+          );
+        });
+
+        gsap.fromTo(
+          '#court-line',
+          { strokeDashoffset: 1 },
+          {
+            strokeDashoffset: 0,
+            ease: 'none',
+            scrollTrigger: { trigger: '#the-court', start: 'top 80%', end: 'top 25%', scrub: true },
+          },
+        );
+
+        const frames = gsap.utils.toArray<HTMLElement>('.game-frame');
+        frames.forEach((f, i) => gsap.set(f, { autoAlpha: i === 0 ? 1 : 0, scale: i === 0 ? 1 : 1.05 }));
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: '#the-game',
+            start: 'top top',
+            end: '+=260%',
+            pin: true,
+            scrub: 1,
+            anticipatePin: 1,
+          },
+        });
+        for (let i = 1; i < frames.length; i++) {
+          tl.to(frames[i], { autoAlpha: 1, scale: 1, duration: 0.14, ease: 'none' }, i * 0.2 - 0.02)
+            .to(frames[i - 1], { autoAlpha: 0, scale: 1.06, duration: 0.14, ease: 'none' }, i * 0.2)
+            .call(() => setFrameIdx(i), [], i * 0.2);
+        }
+      });
+
+      mm.add('(max-width: 767px)', () => {
+        gsap.set('[data-lm]', { yPercent: 0 });
+        gsap.set('[data-rv]', { autoAlpha: 1, y: 0 });
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    const bookEl = document.getElementById('book');
+    let io: IntersectionObserver | undefined;
+    const onScroll = () => setShowSticky(window.scrollY > window.innerHeight * 0.9);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (bookEl && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) setShowSticky(false);
+      }, { rootMargin: '-15% 0px 0px 0px' });
+      io.observe(bookEl);
+    }
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      io?.disconnect();
+    };
+  }, []);
+
+  const frame = FRAMES[frameIdx];
 
   return (
-    <div>
-      <section className="relative overflow-hidden border-b border-surface-3">
-        <div className="court-lines pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto max-w-6xl px-4 pt-20 pb-16 sm:px-6 sm:pt-24">
-          <p className="eyebrow">Open {''}08:00 – 23:00 · Karachi</p>
-          <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold uppercase leading-[1.05] tracking-[0.01em] text-white sm:text-6xl">
-            Pick a court. Book a slot.{' '}
-            <span className="text-court-400">Show up and play.</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-slate-400">
-            Four championship courts with live availability, fair pricing, and
-            confirmation the moment payment clears. No waiting lists, no surprises.
-          </p>
-          <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row">
-            <Link to="/book" className="btn-primary px-6 py-3 text-base">
-              Book a court
-            </Link>
-            <Link to="/courts" className="btn-outline px-6 py-3 text-base">
-              Explore the courts
-            </Link>
-          </div>
-          {user && (
-            <p className="mt-5 text-sm text-slate-500">
-              Signed in as {user.firstName} {user.lastName} —{' '}
-              <Link to="/dashboard" className="text-court-300 underline decoration-court-500/50 underline-offset-4">
-                go to your bookings
+    <div ref={root}>
+      {/* ── 01 · HERO — full-bleed court at dusk, typography across the image ── */}
+      <section id="hero" className="relative h-[100svh] min-h-[560px] overflow-hidden bg-forest">
+        <div className="media-crop hero-media absolute inset-0">
+          <img
+            src={IMG.hero}
+            srcSet={`${IMG.heroMobile} 600w, ${IMG.hero} 1920w`}
+            sizes="100vw"
+            alt="Apex Padel court under floodlights at dusk"
+            className="opacity-80"
+          />
+        </div>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest via-forest/40 to-forest/70" />
+
+        <div id="hero-type" className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-16 sm:px-6">
+          <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div>
+              <p className="eyebrow mb-5 text-dusk">Est. Karachi — Four Courts</p>
+              <h1 className="display-hero text-dusk">
+                Play
+                <br />
+                without
+                <br />
+                <span className="text-court-400">limits.</span>
+              </h1>
+            </div>
+            <div className="flex flex-col gap-8 lg:pb-2 lg:text-right">
+              <Link to="/book" className="btn-primary px-7 py-4">
+                Book a court <span className="cta-arrow">→</span>
               </Link>
+              <p className="meta hidden text-duskm lg:block">08:00–23:00 · PKT · floodlit nights</p>
+            </div>
+          </div>
+
+          <div className="mt-10 flex items-end justify-between border-t border-dusk/20 pt-5">
+            <p className="meta text-duskm">Four courts · glass walls · premium turf</p>
+            <p className="meta text-duskm">Scroll</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 02 · MANIFESTO — paper chapter, line-masked statement ── */}
+      <section className="bg-surface">
+        <div className="mx-auto max-w-7xl px-4 py-28 sm:px-6 sm:py-40">
+          <p className="eyebrow" data-rv>01 — The club</p>
+          <h2 className="display-big mt-8">
+            <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>Padel, played</span></span>
+            <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>properly.</span></span>
+          </h2>
+          <div className="mt-12 grid gap-8 lg:grid-cols-2">
+            <p className="max-w-lg text-lg leading-relaxed text-slate-300" data-rv>
+              Apex is four championship courts in one place: premium turf, glass
+              walls, even lighting, and a booking system that holds your slot the
+              second you pick it.
             </p>
-          )}
-          {nextStart && nextCourtName && (
-            <div className="mt-10 inline-flex max-w-xl items-center gap-3 rounded-md border border-court-800 bg-court-950/20 px-4 py-3 text-sm">
-              <span className="h-2 w-2 rounded-full bg-court-400" aria-hidden="true" />
-              <span className="text-slate-300">
-                Next free slot: <span className="font-semibold text-white">{nextCourtName}</span> at{' '}
-                {new Date(nextStart.startUtc).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} ·{' '}
-                {fmtMoney(nextStart.price, nextStart.currency)}
+            <div className="lg:text-right" data-rv>
+              <Link to="/courts" className="btn-outline">
+                View the courts <span className="cta-arrow">→</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 03 · THE GAME — pinned scroll story, forest chapter ── */}
+      <section id="the-game" className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-forest text-dusk">
+        <div className="relative mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
+          <p className="eyebrow">02 — The game</p>
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+            <div>
+              <span className="font-display text-6xl font-extrabold leading-none text-court-400">
+                {frame.no}
               </span>
+              <h3 className="display-big mt-3 text-dusk">{frame.title}</h3>
+              <p className="mt-4 max-w-sm text-duskm">{frame.caption}</p>
+              <div className="mt-8 flex gap-2">
+                {FRAMES.map((f, i) => (
+                  <span
+                    key={f.no}
+                    className={
+                      'h-px flex-1 transition-colors duration-500 ' +
+                      (i <= frameIdx ? 'bg-court-400' : 'bg-line')
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+            <div className="media-crop relative h-[44vh] min-h-[300px] bg-forest-2">
+              {FRAMES.map((f, i) => (
+                <div key={f.no} className="game-frame">
+                  <img src={IMG.game[i]} alt={f.title} loading="lazy" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 04 · THE COURT — the signature court-line draw + live court index ── */}
+      <section id="the-court" className="bg-surface">
+        <div className="mx-auto max-w-7xl px-4 py-28 sm:px-6">
+          <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:items-end">
+            <div>
+              <p className="eyebrow" data-rv>03 — The court</p>
+              <h2 className="display-big mt-8">
+                <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>Four courts.</span></span>
+                <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>Live availability.</span></span>
+                <span className="text-court-400">
+                  <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>You pick.</span></span>
+                </span>
+              </h2>
+            </div>
+            <svg
+              viewBox="0 0 400 60"
+              className="w-full max-w-lg"
+              aria-hidden="true"
+              preserveAspectRatio="none"
+            >
+              <path
+                id="court-line"
+                d="M0 8 H400 M0 30 H400 M0 52 H400 M32 8 V52 M368 8 V52 M400 30 C 320 22, 240 38, 200 30 C 160 22, 80 38, 0 30"
+                fill="none"
+                stroke="var(--color-court-400)"
+                strokeWidth="1.5"
+                pathLength={1}
+                strokeDasharray="1"
+                strokeDashoffset="1"
+              />
+            </svg>
+          </div>
+
+          {courts.length === 0 && (
+            <div className="card mt-14 p-10 text-center text-slate-400">Loading courts…</div>
+          )}
+          <div className="mt-14 border-t border-surface-3">
+            {courts.map((c) => (
+              <Link
+                to="/book"
+                key={c.id}
+                className="group grid gap-3 border-b border-surface-3 py-7 transition-colors hover:bg-surface-2/50 sm:grid-cols-[110px_1fr_auto_auto] sm:items-center"
+                data-rv
+              >
+                <span className="font-display text-3xl font-extrabold text-surface-3 transition-colors group-hover:text-court-400">
+                  {String(c.courtNo).padStart(2, '0')}
+                </span>
+                <div>
+                  <p className="font-display text-2xl font-bold uppercase tracking-tight text-white">
+                    {c.name}
+                  </p>
+                  <p className="mt-1 line-clamp-1 text-sm text-slate-500">{c.description}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {c.features.slice(0, 3).map((f) => (
+                    <span key={f} className="meta">{f}</span>
+                  ))}
+                </div>
+                <div className="flex items-center justify-end gap-4">
+                  <span
+                    className={
+                      'chip ' +
+                      (c.status === 'AVAILABLE'
+                        ? 'border-court-800 bg-court-950/40 text-court-400'
+                        : 'border-rose-900 bg-rose-950/30 text-rose-300')
+                    }
+                  >
+                    {c.status === 'AVAILABLE' ? 'Available today' : 'Maintenance'}
+                  </span>
+                  <span className="cta-arrow hidden text-slate-500 transition-colors group-hover:text-court-400 sm:inline">→</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-6 text-xs text-slate-600" data-rv>
+            Status is live from the club. Click any court to book it.
+          </p>
+        </div>
+      </section>
+
+      {/* ── 05 · EXPERIENCE — quiet editorial interlude ── */}
+      <section className="relative overflow-hidden">
+        <div className="media-crop absolute inset-0" data-para>
+          <img src={IMG.experience} alt="Padel players on court" loading="lazy" />
+        </div>
+        <div className="absolute inset-0 bg-surface/60" />
+        <div className="relative mx-auto max-w-7xl px-4 py-36 sm:px-6 sm:py-48">
+          <p className="eyebrow" data-rv>04 — The experience</p>
+          <h2 className="display-big mt-8 max-w-3xl">
+            Come for the game.
+            <br />
+            Stay for the <span className="text-court-400">floodlit night.</span>
+          </h2>
+          <p className="mt-8 max-w-md text-lg text-slate-300" data-rv>
+            Courts open 08:00 to 23:00, every day. Booking takes seconds: pick a
+            slot, pay online, walk in and play.
+          </p>
+        </div>
+      </section>
+
+      {/* ── 06 · BOOKING — dark climax ── */}
+      <section id="book" className="bg-forest text-dusk">
+        <div className="mx-auto max-w-7xl px-4 py-32 sm:px-6 sm:py-44">
+          <p className="eyebrow" data-rv>05 — Book</p>
+          <h2 className="display-hero mt-8 text-dusk">
+            <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>Your</span></span>
+            <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>court is</span></span>
+            <span className="block overflow-hidden"><span className="block translate-y-[110%]" data-lm>waiting.</span></span>
+          </h2>
+
+          {nextSlot && (
+            <div className="mt-12 inline-flex flex-wrap items-center gap-x-6 gap-y-2 border border-dusk/20 px-5 py-4" data-rv>
+              <span className="meta text-court-400">Next free slot today</span>
+              <span className="font-display text-xl font-bold text-dusk">{nextSlot.courtName}</span>
+              <span className="text-dusk">{nextSlot.time}</span>
+              <span className="meta text-dusk">{nextSlot.price}</span>
             </div>
           )}
-          {error && <p className="mt-6 text-sm text-rose-400">{error}</p>}
-        </div>
-      </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="page-title">Live availability today</h2>
-            <p className="page-sub">60-minute slots, exact price per slot, straight from the club.</p>
+          <div className="mt-12 flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex gap-10" data-rv>
+              <div>
+                <p className="meta text-duskm">Book</p>
+                <p className="hidden max-w-[220px] text-sm text-duskm">Slot held server-side for the payment window.</p>
+              </div>
+              <div>
+                <p className="meta text-duskm">Pay</p>
+                <p className="hidden max-w-[220px] text-sm text-duskm">Verified online payment — instant confirmation.</p>
+              </div>
+              <div>
+                <p className="meta text-duskm">Play</p>
+                <p className="hidden max-w-[220px] text-sm text-duskm">Walk in, grab a ball, get on court.</p>
+              </div>
+            </div>
+            <Link to="/book" className="btn-primary px-8 py-4 text-sm" data-rv>
+              Book a court <span className="cta-arrow">→</span>
+            </Link>
           </div>
-          <Link to="/book" className="btn-primary">
-            Book a slot
-          </Link>
-        </div>
-        {!today && !error && (
-          <div className="card mt-6 p-10 text-center text-slate-400">Loading courts…</div>
-        )}
-        <div className="mt-6 grid gap-4 lg:grid-cols-4">
-          {(today ?? []).map((a) => {
-            const nextThree = a.slots.slice(0, 3);
-            return (
-              <article key={a.court.id} className="card px-5 py-5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="font-display text-lg font-semibold text-white">{a.court.name}</p>
-                  <span className="mono-ref text-slate-500">#{String(a.court.courtNo).padStart(2, '0')}</span>
-                </div>
-                <p className="mt-0.5 text-sm text-slate-500">{a.court.features.join(' · ')}</p>
-                {a.blocked ? (
-                  <p className="mt-5 rounded-md border border-rose-900 bg-rose-950/30 px-3 py-2 text-sm font-medium text-rose-300">
-                    Closed for maintenance today
-                  </p>
-                ) : nextThree.length ? (
-                  <ul className="mt-5 divide-y divide-surface-3">
-                    {nextThree.map((s) => (
-                      <li key={s.startUtc} className="flex items-baseline justify-between py-2.5">
-                        <span className="text-lg font-semibold tabular-nums text-white">
-                          {new Date(s.startUtc).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
-                        </span>
-                        <span className="text-sm text-slate-400">{fmtMoney(s.price, s.currency)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-5 text-sm text-slate-500">Fully booked today</p>
-                )}
-              </article>
-            );
-          })}
         </div>
       </section>
 
-      <section className="border-t border-surface-3 bg-surface-2/40 py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2 className="page-title">How booking works</h2>
-          <ol className="mt-8 grid gap-10 sm:grid-cols-3">
-            {[
-              {
-                step: '01',
-                title: 'Book your slot',
-                body: 'Pick a court and a time. Your slot is held server-side for the payment window — nobody can take it while you pay.',
-              },
-              {
-                step: '02',
-                title: 'Pay online',
-                body: 'Pay by card at checkout. Payment confirmations are verified server-side before your booking is confirmed.',
-              },
-              {
-                step: '03',
-                title: 'Walk in and play',
-                body: 'Your booking is confirmed the moment payment clears. Turn up, grab a ball at the desk, and get on court.',
-              },
-            ].map((f) => (
-              <li key={f.step} className="border-l border-surface-3 pl-4">
-                <span className="font-display text-2xl font-semibold text-court-400">{f.step}</span>
-                <h3 className="mt-2 font-display text-lg font-semibold text-white">{f.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{f.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="card flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="page-title">Ready when you are</h2>
-            <p className="page-sub">Courts available from 08:00 to 23:00, seven days a week.</p>
-          </div>
-          <Link to="/book" className="btn-primary px-6 py-3 text-base">
-            Book a court
-          </Link>
-        </div>
-      </section>
+      {/* Mobile-only sticky CTA */}
+      <div
+        className={
+          'fixed inset-x-0 bottom-0 z-40 border-t border-surface-3 bg-surface/95 p-3 backdrop-blur transition-transform duration-300 md:hidden ' +
+          (showSticky ? 'translate-y-0' : 'translate-y-full')
+        }
+      >
+        <Link to="/book" className="btn-primary w-full justify-center">Book a court <span className="cta-arrow">→</span></Link>
+      </div>
     </div>
   );
 }

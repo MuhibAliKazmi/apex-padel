@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, fmtMoney } from '../lib/api';
 import type { PriceRule } from '../lib/types';
+import { useReveal } from '../lib/useReveal';
 
 const TYPE_LABEL: Record<string, string> = {
   BASE_RATE: 'Base rate',
@@ -21,6 +23,7 @@ interface Overview {
 export function Pricing() {
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState('');
+  const ref = useReveal<HTMLDivElement>();
 
   useEffect(() => {
     api.pricing.overview().then(setData).catch((e) => setError(e.message));
@@ -32,53 +35,77 @@ export function Pricing() {
     mods.find((r) => r.type === type && r.name.toLowerCase().includes(namePart))?.multiplier;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
-      <h1 className="page-title">Transparent pricing</h1>
-      <p className="page-sub mt-2 max-w-2xl">
+    <div ref={ref} className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
+      <p className="eyebrow" data-reveal>Pricing</p>
+      <h1 className="display-hero mt-6 text-white">Transparent pricing.</h1>
+      <p className="mt-6 max-w-xl text-lg text-slate-300" data-reveal>
         One base rate per hour, modified by straightforward rules. The number you
         see on a slot is exactly what you pay — no booking fees, no surprises.
       </p>
 
       {error && <p className="mt-6 text-sm text-rose-400">{error}</p>}
 
-      {data && (
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          <div className="card p-8">
-            <p className="label">{TYPE_LABEL.BASE_RATE}</p>
-            <p className="font-display text-5xl font-black text-white">
-              {fmtMoney(baseRule?.multiplier ?? 0, data.currency)}
-            </p>
-            <p className="text-slate-400 mt-2">per court, per hour. Applies off-peak on weekdays.</p>
-          </div>
-
-          {mods.map((r) => (
-            <div key={r.type + r.name} className="card p-8">
-              <p className="label">{TYPE_LABEL[r.type]}</p>
-              <p className="font-display text-3xl font-bold text-white">×{r.multiplier}</p>
-              <p className="text-slate-400 mt-2">{r.name.toLowerCase()}</p>
-            </div>
-          ))}
-
-          <div className="card p-8 sm:col-span-2">
-            <p className="label">How it stacks</p>
-            <p className="text-sm leading-relaxed text-slate-300">
-              Multipliers combine multiplicatively, and only rules that apply to your
-              session count.{mult('TIME_OF_DAY', 'evening') && mult('DURATION', 'long') && (
-                <> A 120-minute session on a weekday at 18:00 runs through base ×{' '}
-                {mods.find((r) => r.type === 'TIME_OF_DAY')?.name.toLowerCase()} (×{mult('TIME_OF_DAY', 'evening')})
-                × {mods.find((r) => r.type === 'DURATION')?.name.toLowerCase()} (×{mult('DURATION', 'long')}).</>
-              )}
-              {mult('DAY_OF_WEEK', 'weekend') && (
-                <> The same session on Saturday runs through base × {mods.find((r) => r.type === 'DAY_OF_WEEK')?.name.toLowerCase()} (×{mult('DAY_OF_WEEK', 'weekend')}).</>
-              )}
-              {' '}Sessions run {data.minBookingMinutes}–{data.maxBookingMinutes} minutes. Official rates
-              are set by the club and shown on every booking confirmation.
-            </p>
-          </div>
+      {!data && !error && (
+        <div className="mt-14 border border-surface-3 p-14 text-center text-slate-400">
+          Loading rates…
         </div>
       )}
 
-      {!data && !error && <div className="card mt-10 p-10 text-center text-slate-400">Loading rates…</div>}
+      {data && (
+        <>
+          <div className="mt-20 grid gap-12 border-t border-surface-3 pt-12 lg:grid-cols-[1fr_1.2fr]">
+            <div data-reveal>
+              <p className="meta">Base rate · per court, per hour</p>
+              <p className="mt-4 font-display text-[clamp(4rem,10vw,8rem)] font-extrabold leading-none tracking-tight text-white">
+                {fmtMoney(baseRule?.multiplier ?? 0, data.currency)}
+              </p>
+              <p className="mt-4 max-w-sm text-sm text-slate-400">
+                Applies off-peak on weekdays. Sessions run {data.minBookingMinutes}–
+                {data.maxBookingMinutes} minutes.
+              </p>
+            </div>
+
+            <div className="border-t border-surface-3" data-reveal>
+              {mods.map((r, i) => (
+                <div
+                  key={r.type + r.name}
+                  className="grid grid-cols-[44px_1fr_auto] items-baseline gap-4 border-b border-surface-3 py-5"
+                >
+                  <span className="font-display text-xl font-extrabold text-surface-3">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <p className="font-display text-xl font-bold uppercase tracking-tight text-white">
+                      {r.name.toLowerCase()}
+                    </p>
+                    <p className="meta mt-1">{TYPE_LABEL[r.type]}</p>
+                  </div>
+                  <span className="font-display text-2xl font-extrabold text-court-400">
+                    ×{r.multiplier}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-16 grid gap-8 border-t border-surface-3 pt-12 lg:grid-cols-2" data-reveal>
+            <p className="max-w-lg text-sm leading-relaxed text-slate-300">
+              Multipliers combine multiplicatively, and only rules that apply to your
+              session count. A 120-minute session on a weekday at 18:00 runs through
+              base × {mult('TIME_OF_DAY', 'evening')}
+              {mult('DURATION', 'long') ? ` × ${mods.find((r) => r.type === 'DURATION')?.name.toLowerCase()} (×${mult('DURATION', 'long')})` : ''}.
+              The same session on Saturday runs through base ×
+              {' '}{mods.find((r) => r.type === 'DAY_OF_WEEK')?.name.toLowerCase()} (×{mult('DAY_OF_WEEK', 'weekend')}).
+              Official rates are set by the club and shown on every booking confirmation.
+            </p>
+            <div className="lg:text-right">
+              <Link to="/book" className="btn-primary px-6 py-3">
+                Book a court <span className="cta-arrow">→</span>
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

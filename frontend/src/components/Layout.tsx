@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../lib/auth';
@@ -6,28 +6,48 @@ import { api } from '../lib/api';
 import { useTheme } from '../lib/theme';
 import { clsx } from 'clsx';
 
-function navLinkClass({ isActive }: { isActive: boolean }) {
+function navLinkClass({ isActive }: { isActive: boolean }, overlay: boolean) {
+  if (overlay) {
+    return clsx(
+      'nav-underline uppercase tracking-[0.14em] text-[13px] font-semibold text-duskm transition-colors hover:text-dusk',
+      isActive && 'text-dusk',
+    );
+  }
   return clsx(
-    'text-sm font-medium transition-colors',
-    isActive ? 'text-court-300' : 'text-slate-300 hover:text-white',
+    'nav-underline text-[13px] font-semibold uppercase tracking-[0.14em] text-slate-300 transition-colors hover:text-white',
+    isActive && 'text-white',
   );
 }
 
-function Wordmark() {
+function Wordmark({ overlay }: { overlay: boolean }) {
   return (
-    <Link to="/" className="flex items-baseline gap-1">
-      <span className="font-display text-xl font-bold uppercase tracking-[0.06em] text-white">Apex</span>
-      <span className="font-display text-xl font-bold uppercase tracking-[0.06em] text-court-400">Padel</span>
+    <Link to="/" className="group flex items-baseline gap-2">
+      <span className={clsx('font-display text-2xl font-extrabold uppercase tracking-tight', overlay ? 'text-dusk' : 'text-white')}>
+        Apex
+      </span>
+      <span className="meta hidden text-court-400 sm:inline-block">Padel Club</span>
     </Link>
   );
 }
 
 export function Layout() {
   const { user, isStaff, signOut } = useAuth();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const [venue, setVenue] = useState<{ tagline?: string; phone?: string; email?: string; address?: string; timezone?: string; name?: string; operatingHours?: { openTime: string; closeTime: string } }>({});
+  const [scrolled, setScrolled] = useState(false);
+  const [venue, setVenue] = useState<{ name?: string; tagline?: string; phone?: string; email?: string; address?: string; timezone?: string; operatingHours?: { openTime: string; closeTime: string } }>({});
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
+
+  const onHome = pathname === '/';
+  const overlay = onHome && !scrolled;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 56);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     api.venue
@@ -38,26 +58,33 @@ export function Layout() {
       });
   }, []);
 
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
   const links = (
     <>
-      <NavLink to="/courts" className={navLinkClass} onClick={() => setOpen(false)}>
+      <NavLink to="/courts" className={({ isActive }) => navLinkClass({ isActive }, overlay)} onClick={() => setOpen(false)}>
         Courts
       </NavLink>
-      <NavLink to="/pricing" className={navLinkClass} onClick={() => setOpen(false)}>
+      <NavLink to="/pricing" className={({ isActive }) => navLinkClass({ isActive }, overlay)} onClick={() => setOpen(false)}>
         Pricing
       </NavLink>
-      <NavLink to="/contact" className={navLinkClass} onClick={() => setOpen(false)}>
+      <NavLink to="/contact" className={({ isActive }) => navLinkClass({ isActive }, overlay)} onClick={() => setOpen(false)}>
         Contact
       </NavLink>
       {user && (
-        <NavLink to="/dashboard" className={navLinkClass} onClick={() => setOpen(false)}>
+        <NavLink to="/dashboard" className={({ isActive }) => navLinkClass({ isActive }, overlay)} onClick={() => setOpen(false)}>
           My Bookings
         </NavLink>
       )}
       {isStaff && (
         <NavLink
           to="/admin"
-          className="text-sm font-medium text-amber-300/90 transition-colors hover:text-amber-200"
+          className={clsx(
+            'nav-underline text-[13px] font-semibold uppercase tracking-[0.14em] transition-colors',
+            overlay ? 'text-amber-200 hover:text-amber-100' : 'text-amber-300/90 hover:text-amber-200',
+          )}
           onClick={() => setOpen(false)}
         >
           Admin
@@ -66,17 +93,21 @@ export function Layout() {
     </>
   );
 
-  const hours = venue.operatingHours
-    ? `${venue.operatingHours.openTime} – ${venue.operatingHours.closeTime}`
-    : '08:00 – 23:00';
+  const bookButton = (
+    <Link to="/book" className="btn-primary px-4 py-2.5 text-xs">
+      Book a court <span className="cta-arrow">→</span>
+    </Link>
+  );
 
-  const auth = user ? (
+  const ghost = clsx('btn-ghost', overlay ? 'text-duskm hover:text-dusk hover:bg-transparent' : '');
+
+  const authRight = user ? (
     <div className="flex items-center gap-2">
-      <Link to="/dashboard" className="btn-outline hidden sm:inline-flex">
+      <Link to="/dashboard" className="btn-outline hidden px-3 py-2 text-xs sm:inline-flex">
         {user.firstName}
       </Link>
       <button
-        className="btn-ghost"
+        className={clsx(ghost, 'hidden text-xs md:inline-flex')}
         onClick={async () => {
           await signOut();
           navigate('/');
@@ -87,79 +118,126 @@ export function Layout() {
       </button>
     </div>
   ) : (
-    <div className="flex items-center gap-2">
-      <Link to="/login" className="btn-ghost">
+    <div className="hidden items-center gap-2 lg:flex">
+      <Link to="/login" className={clsx(ghost, 'text-xs')}>
         Sign in
-      </Link>
-      <Link to="/register" className="btn-primary">
-        Book now
       </Link>
     </div>
   );
 
-  const themeButton = (
-    <button
-      className="btn-ghost p-2"
-      onClick={toggle}
-      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-      title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-    >
-      {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-    </button>
-  );
+  const ghostIcon = clsx(ghost, 'p-2');
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-surface-3 bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Wordmark />
-          <nav className="hidden items-center gap-6 md:flex">{links}</nav>
+      <header
+        className={clsx(
+          'sticky top-0 z-40 transition-all duration-300',
+          overlay
+            ? 'border-b border-transparent bg-transparent'
+            : 'border-b border-surface-3 bg-surface/85 backdrop-blur-md',
+        )}
+      >
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+          <Wordmark overlay={overlay} />
+          <nav className="hidden items-center gap-7 md:flex">{links}</nav>
           <div className="flex items-center gap-2">
-            {themeButton}
-            <div className="hidden md:block">{auth}</div>
+            {authRight}
+            {bookButton}
+            <button
+              className={ghostIcon}
+              onClick={toggle}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+            <button
+              className={clsx('p-2 md:hidden', overlay ? 'text-dusk' : 'text-slate-300')}
+              onClick={() => setOpen((v) => !v)}
+              aria-label="Menu"
+            >
+              {open ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
-          <button className="md:hidden p-2 text-slate-300" onClick={() => setOpen((v) => !v)} aria-label="Menu">
-            {open ? <X size={20} /> : <Menu size={20} />}
-          </button>
         </div>
         {open && (
           <div className="border-t border-surface-3 bg-surface-2 px-4 py-4 md:hidden">
             <nav className="flex flex-col gap-4">{links}</nav>
-            <div className="mt-4 flex items-center gap-2">{auth}</div>
+            <div className="mt-4 flex flex-col gap-3">
+              <Link to="/book" className="btn-primary w-full justify-center">Book a court <span className="cta-arrow">→</span></Link>
+              {user ? (
+                <div className="flex gap-2">
+                  <Link to="/dashboard" className="btn-outline flex-1 justify-center">{user.firstName}</Link>
+                  <button
+                    className="btn-ghost"
+                    onClick={async () => {
+                      setOpen(false);
+                      await signOut();
+                      navigate('/');
+                    }}
+                  >
+                    Sign out
+                  </button>
+                </div>
+              ) : (
+                <Link to="/login" className="btn-ghost justify-center">Sign in</Link>
+              )}
+            </div>
           </div>
         )}
       </header>
+
       <main className="flex-1">
-        <Outlet />
+        <div key={pathname} className="page-in">
+          <Outlet />
+        </div>
       </main>
-      <footer className="border-t border-surface-3 bg-surface-2/40 py-12">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
-          <div>
-            <Wordmark />
-            <p className="mt-3 max-w-xs text-sm text-slate-400">
-              {venue.tagline ?? 'Four championship padel courts. Premium surface, floodlit nights, club-house service.'}
-            </p>
-            <p className="mt-3 text-sm text-slate-500">
-              Open {hours} ({venue.timezone ?? 'venue local time'})
-            </p>
-          </div>
-          <div className="flex flex-col gap-2 text-sm text-slate-400">
-            <Link to="/courts" className="hover:text-court-300">Courts</Link>
-            <Link to="/pricing" className="hover:text-court-300">Pricing</Link>
-            <Link to="/book" className="hover:text-court-300">Book a court</Link>
-            <Link to="/terms" className="hover:text-court-300">Terms</Link>
-            <Link to="/privacy" className="hover:text-court-300">Privacy</Link>
-            {isStaff && <Link to="/admin" className="hover:text-amber-200">Admin</Link>}
-          </div>
-          <div className="flex flex-col gap-1 text-sm text-slate-400">
-            {venue.phone && <span>Call: {venue.phone}</span>}
-            {venue.email && <span>Email: {venue.email}</span>}
-            {venue.address && <span>{venue.address}</span>}
+
+      <footer className="border-t border-surface-3 bg-surface-2/40">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+          <p className="font-display text-[clamp(3.5rem,10vw,9rem)] font-extrabold uppercase leading-none tracking-tight text-surface-3">
+            Apex
+          </p>
+          <div className="mt-10 grid gap-8 border-t border-surface-3 pt-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <p className="meta mb-3">The Club</p>
+              <p className="max-w-xs text-sm text-slate-400">
+                {venue.tagline ?? 'Four championship courts. Premium turf, glass walls, floodlit nights.'}
+              </p>
+            </div>
+            <div>
+              <p className="meta mb-3">Visit</p>
+              <ul className="space-y-2 text-sm text-slate-400">
+                <li>{venue.address ?? '123 Sports Avenue, Karachi'}</li>
+                {venue.phone && <li>Call: {venue.phone}</li>}
+                {venue.email && <li>Email: {venue.email}</li>}
+                {venue.operatingHours && (
+                  <li>Open {venue.operatingHours.openTime}–{venue.operatingHours.closeTime}</li>
+                )}
+              </ul>
+            </div>
+            <div>
+              <p className="meta mb-3">Explore</p>
+              <ul className="space-y-2 text-sm">
+                <li><Link to="/courts" className="nav-underline text-slate-300 hover:text-white">Courts</Link></li>
+                <li><Link to="/pricing" className="nav-underline text-slate-300 hover:text-white">Pricing</Link></li>
+                <li><Link to="/book" className="nav-underline text-slate-300 hover:text-white">Book a court</Link></li>
+                <li><Link to="/contact" className="nav-underline text-slate-300 hover:text-white">Contact</Link></li>
+                {isStaff && <li><Link to="/admin" className="nav-underline text-amber-300/90 hover:text-amber-200">Admin</Link></li>}
+              </ul>
+            </div>
+            <div>
+              <p className="meta mb-3">Legal</p>
+              <ul className="space-y-2 text-sm">
+                <li><Link to="/terms" className="nav-underline text-slate-300 hover:text-white">Terms of use</Link></li>
+                <li><Link to="/privacy" className="nav-underline text-slate-300 hover:text-white">Privacy</Link></li>
+              </ul>
+              <p className="mt-6 text-xs text-slate-600">
+                © {new Date().getFullYear()} {venue.name ?? 'Apex Padel'}. Times in venue local time.
+              </p>
+            </div>
           </div>
         </div>
-        <p className="mt-10 text-center text-xs text-slate-600">
-          © {new Date().getFullYear()} {venue.name ?? 'Apex Padel'}. All times shown in venue local time.
-        </p>
       </footer>
     </div>
   );

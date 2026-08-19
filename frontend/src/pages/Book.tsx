@@ -199,10 +199,12 @@ export function Book() {
                     return (
                       <button
                         key={s.startUtc}
+                        data-selected={isSelected}
                         className={
-                          isSelected
-                            ? 'rounded-md border border-court-400 bg-court-500/15 px-2 py-2 text-center'
-                            : 'rounded-md border border-surface-3 bg-surface-3 px-2 py-2 text-center transition-colors hover:border-court-800'
+                          'slot-tile rounded-sm border px-2 py-2 text-center ' +
+                          (isSelected
+                            ? 'border-court-400 bg-court-500/20'
+                            : 'border-surface-3 bg-surface-3 hover:border-court-800')
                         }
                         onClick={() => hold(a.court.id, s)}
                         disabled={busy}

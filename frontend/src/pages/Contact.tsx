@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
+import { useReveal } from '../lib/useReveal';
 
 export function Contact() {
+  const ref = useReveal<HTMLDivElement>();
   const [venue, setVenue] = useState<{
     phone: string;
     email: string;
@@ -24,33 +26,46 @@ export function Contact() {
     : [];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
-      <h1 className="page-title">Talk to the club</h1>
-      <p className="page-sub mt-2 max-w-2xl">
+    <div ref={ref} className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
+      <p className="eyebrow" data-reveal>Contact</p>
+      <h1 className="display-hero mt-6 text-white">Talk to the club.</h1>
+      <p className="mt-6 max-w-xl text-lg text-slate-300" data-reveal>
         Booking a slot is fully online. For private sessions, coaching, corporate
         events or anything else, reach the reception desk directly.
       </p>
 
-      <dl className="mt-10 grid gap-4 sm:grid-cols-2">
-        {rows.map((r) => (
-          <div key={r.label} className="card p-6">
-            <dt className="label">{r.label}</dt>
-            <dd className="text-sm text-slate-200">{r.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      {!venue && (
-        <div className="card mt-10 p-10 text-center text-slate-400">Loading club details…</div>
+      {!venue && !rows.length && (
+        <div className="mt-14 border border-surface-3 p-14 text-center text-slate-400">
+          Loading club details…
+        </div>
       )}
 
-      <div className="card mt-8 flex flex-col items-start justify-between gap-4 p-8 sm:flex-row sm:items-center">
+      <div className="mt-20 grid gap-0 border-t border-surface-3 lg:grid-cols-2" data-reveal>
+        {rows.map((r, i) => (
+          <div
+            key={r.label}
+            className={
+              'border-b border-surface-3 py-9 pr-8 lg:odd:border-r lg:odd:pr-12 ' +
+              (i % 4 >= 2 ? 'lg:border-t-0' : '')
+            }
+          >
+            <p className="meta">{r.label}</p>
+            <p className="mt-3 font-display text-2xl font-bold uppercase tracking-tight text-white">
+              {r.value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-20 flex flex-col items-start justify-between gap-8 border-t border-surface-3 pt-12 sm:flex-row sm:items-center" data-reveal>
         <div>
-          <p className="font-display text-xl font-semibold text-white">Need a court right now?</p>
-          <p className="mt-1 text-sm text-slate-400">Real-time availability is one click away.</p>
+          <p className="font-display text-3xl font-bold uppercase tracking-tight text-white">
+            Need a court right now?
+          </p>
+          <p className="mt-2 text-sm text-slate-400">Real-time availability is one click away.</p>
         </div>
-        <Link to="/book" className="btn-primary px-6">
-          Book a court
+        <Link to="/book" className="btn-primary px-7 py-4">
+          Book a court <span className="cta-arrow">→</span>
         </Link>
       </div>
     </div>
