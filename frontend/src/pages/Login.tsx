@@ -27,9 +27,9 @@ export function Login() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-14 sm:px-6 animate-fade-in">
+    <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
       <h1 className="page-title">Welcome back</h1>
-      <p className="muted mt-1">Sign in to book courts and manage your sessions.</p>
+      <p className="text-slate-400 mt-1">Sign in to book courts and manage your sessions.</p>
 
       <form onSubmit={submit} className="card mt-8 space-y-5 p-6">
         <div>
@@ -66,7 +66,7 @@ export function Login() {
 
       <p className="mt-6 text-center text-sm text-slate-500">
         New to Apex?{' '}
-        <Link to="/register" className="font-semibold text-brand-300 hover:text-brand-200">
+        <Link to="/register" className="font-semibold text-court-300 hover:text-court-200">
           Create an account
         </Link>
       </p>

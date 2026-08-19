@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarRange, CreditCard, RotateCcw, XCircle } from 'lucide-react';
 import { api, fmtDateTime, fmtMoney, statusColor, statusLabel } from '../lib/api';
 import type { Booking } from '../lib/types';
 import { useAuth } from '../lib/auth';
@@ -14,7 +13,7 @@ function Modal({ open, title, children, onClose }: {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
-      <div className="card w-full max-w-md p-6 animate-slide-up" onClick={(e) => e.stopPropagation()}>
+      <div className="card w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
         <h3 className="font-display font-bold text-white">{title}</h3>
         <div className="mt-4">{children}</div>
       </div>
@@ -89,7 +88,7 @@ export function Dashboard() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-display font-bold text-white">{b.court?.name ?? 'Court'}</p>
-            <p className="muted mt-0.5">{fmtDateTime(b.startTime)} · {b.durationMinutes} min</p>
+            <p className="text-slate-400 mt-0.5">{fmtDateTime(b.startTime)} · {b.durationMinutes} min</p>
           </div>
           <span className={`chip border border-slate-700 ${statusColor(b.status)}`}>
             {statusLabel(b.status)}
@@ -102,20 +101,20 @@ export function Dashboard() {
         {b.status === 'HELD' && (
           <div className="mt-3 flex gap-2">
             <button className="btn-primary flex-1 px-3 py-2 text-xs" onClick={() => { setPayFor(b); pay(b); }} disabled={busyId === b.id}>
-              <CreditCard size={13} /> {busyId === b.id ? 'Paying…' : 'Pay now'}
+              {busyId === b.id ? 'Paying…' : 'Pay now'}
             </button>
             <button className="btn-danger px-3 py-2 text-xs" onClick={() => cancel(b)} disabled={busyId === b.id}>
-              <XCircle size={13} /> Cancel
+              Cancel
             </button>
           </div>
         )}
         {(b.status === 'CONFIRMED' || b.status === 'PENDING' || b.status === 'PROCESSING') && (
           <div className="mt-3 flex gap-2">
             <button className="btn-outline flex-1 px-3 py-2 text-xs" onClick={() => setRescheduleFor(b)}>
-              <RotateCcw size={13} /> Reschedule
+              Reschedule
             </button>
             <button className="btn-ghost px-3 py-2 text-xs text-rose-300 hover:text-rose-200" onClick={() => cancel(b)} disabled={busyId === b.id}>
-              <XCircle size={13} /> Cancel
+              Cancel
             </button>
           </div>
         )}
@@ -127,16 +126,16 @@ export function Dashboard() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 animate-fade-in">
+    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
       <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="page-title">My bookings</h1>
-          <p className="muted mt-1">
+          <p className="text-slate-400 mt-1">
             {user?.firstName} {user?.lastName} · {user?.email}
           </p>
         </div>
         <Link to="/book" className="btn-primary">
-          <CalendarRange size={16} /> New booking
+          New booking
         </Link>
       </div>
 
@@ -145,14 +144,14 @@ export function Dashboard() {
       )}
 
       <h2 className="mt-10 mb-3 flex items-center gap-2 font-display font-bold text-white">
-        Upcoming <span className="chip bg-brand-500/15 text-brand-300">{(upcoming ?? []).length}</span>
+        Upcoming <span className="chip bg-court-500/15 text-court-300">{(upcoming ?? []).length}</span>
       </h2>
       {!upcoming && <div className="card p-8 text-center text-sm text-slate-500">Loading…</div>}
       {upcoming && upcoming.length === 0 && (
         <div className="card p-8 text-center">
           <p className="text-slate-400">No upcoming sessions.</p>
-          <Link to="/book" className="btn-outline mt-4 px-5">
-            Book your first court <ArrowRight size={14} />
+          <Link to="/book" className="btn-primary mt-4 px-5">
+            Book a court
           </Link>
         </div>
       )}
@@ -166,7 +165,7 @@ export function Dashboard() {
           {past.map((b) => <BookingCard key={b.id} b={b} />)}
         </div>
       )}
-      {past && past.length === 0 && <p className="muted">Nothing here yet.</p>}
+      {past && past.length === 0 && <p className="text-slate-400">Nothing here yet.</p>}
 
       <Modal open={!!rescheduleFor} title={`Reschedule ${rescheduleFor?.bookingReference ?? ''}`} onClose={() => setRescheduleFor(null)}>
         <div className="space-y-4">
@@ -199,7 +198,7 @@ export function Dashboard() {
 
       {payFor && (
         <Modal open title={`Pay for ${payFor.bookingReference}`} onClose={() => setPayFor(null)}>
-          <p className="muted">A payment session is being created for {fmtMoney(payFor.totalAmount, payFor.currency)}. Hold on.</p>
+          <p className="text-slate-400">A payment session is being created for {fmtMoney(payFor.totalAmount, payFor.currency)}. Hold on.</p>
         </Modal>
       )}
     </div>

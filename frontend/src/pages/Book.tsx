@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Check, Clock, CreditCard, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { addDays, api, ApiError, fmtMoney, todayLocal } from '../lib/api';
 import type { AvailabilitySlot, Booking, CourtAvailability } from '../lib/types';
 import { useAuth } from '../lib/auth';
@@ -90,9 +90,9 @@ export function Book() {
     : null;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 animate-fade-in">
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <h1 className="page-title">Book a court</h1>
-      <p className="muted mt-1">
+      <p className="page-sub mt-1">
         Pick a date and duration — the grid below is live from the club. Your slot is
         held the moment you click.
       </p>
@@ -123,42 +123,41 @@ export function Book() {
             ))}
           </select>
         </div>
-        <p className="muted sm:pb-2.5">
+        <p className="text-sm text-slate-500 sm:pb-2.5">
           {totalSlots} free {totalSlots === 1 ? 'slot' : 'slots'} on {date} for {duration} min
         </p>
       </div>
 
       {error && (
-        <p className="mt-4 flex items-center gap-2 rounded-lg border border-rose-800/60 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
-          <AlertCircle size={16} /> {error}
-        </p>
+        <div className="alert-danger mt-4">{error}</div>
       )}
 
       {held && heldCourt && (() => {
         const slot = heldCourt.slots.find((s) => s.startTime === held.startTime.slice(11, 16))
           ?? heldCourt.slots.find((s) => s.startUtc === held.startTime);
+        const price = fmtMoney(slot?.price ?? held.totalAmount, held.currency);
+        const holdUntil = held.holdExpiresAt
+          ? new Date(held.holdExpiresAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+          : null;
         return (
-          <div className="mt-6 card border-brand-700/60 bg-brand-950/30 p-6 animate-slide-up">
+          <div className="card mt-6 border-court-800 bg-court-950/20 p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-4">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-500/20 text-brand-300">
-                  <Check size={22} />
-                </span>
-                <div>
-                  <p className="font-display font-bold text-white">
-                    {heldCourt.court.name} · {new Date(slot?.startUtc ?? held.startTime).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
-                  </p>
-                  <p className="muted">
-                    Reference {held.bookingReference} · {fmtMoney(slot?.price ?? held.totalAmount, held.currency)} · held for {held.holdExpiresAt ? new Date(held.holdExpiresAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : 'a limited time'}
-                  </p>
-                </div>
+              <div>
+                <p className="font-display text-xl font-semibold text-white">
+                  {heldCourt.court.name} at{' '}
+                  {new Date(slot?.startUtc ?? held.startTime).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+                </p>
+                <p className="mt-1 text-sm text-slate-400">
+                  Reference <span className="mono-ref text-slate-300">{held.bookingReference}</span> · {price}
+                  {holdUntil && <span> · held until {holdUntil}</span>}
+                </p>
               </div>
               <button className="btn-primary px-6" onClick={pay} disabled={paying}>
-                {paying ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}
-                {paying ? 'Processing…' : `Pay ${fmtMoney(slot?.price ?? held.totalAmount, held.currency)}`}
+                {paying && <Loader2 size={16} className="animate-spin" />}
+                {paying ? 'Processing…' : `Pay ${price}`}
               </button>
             </div>
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-4 border-t border-surface-3 pt-3 text-xs text-slate-500">
               Test environment: payment is simulated via the mock provider and released on a verified webhook.
             </p>
           </div>
@@ -166,19 +165,19 @@ export function Book() {
       })()}
 
       {!availability && !error && (
-        <div className="mt-8 card p-12 text-center text-slate-400">Loading availability…</div>
+        <div className="card mt-8 p-12 text-center text-slate-400">Loading availability…</div>
       )}
 
       {availability && (
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {availability.map((a) => (
             <div key={a.court.id} className="card overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
-                <p className="font-display font-bold text-white">{a.court.name}</p>
+              <div className="flex items-center justify-between border-b border-surface-3 px-5 py-3.5">
+                <p className="font-display font-semibold text-white">{a.court.name}</p>
                 {a.blocked ? (
-                  <span className="chip bg-rose-500/15 text-rose-300">Maintenance</span>
+                  <span className="chip border-rose-900 bg-rose-950/30 text-rose-300">Maintenance</span>
                 ) : (
-                  <span className="chip bg-emerald-500/15 text-emerald-300">
+                  <span className="chip border-court-900 bg-court-950/30 text-court-300">
                     {a.slots.length} open
                   </span>
                 )}
@@ -202,8 +201,8 @@ export function Book() {
                         key={s.startUtc}
                         className={
                           isSelected
-                            ? 'rounded-lg border border-brand-400 bg-brand-500/20 px-2 py-2 text-center transition-colors'
-                            : 'rounded-lg border border-slate-800 bg-surface-3 px-2 py-2 text-center transition-colors hover:border-brand-700'
+                            ? 'rounded-md border border-court-400 bg-court-500/15 px-2 py-2 text-center'
+                            : 'rounded-md border border-surface-3 bg-surface-3 px-2 py-2 text-center transition-colors hover:border-court-800'
                         }
                         onClick={() => hold(a.court.id, s)}
                         disabled={busy}
@@ -211,7 +210,7 @@ export function Book() {
                         <p className="text-xs font-semibold text-white">
                           {s.startTime.slice(0, 5)}
                         </p>
-                        <p className={`mt-0.5 text-[11px] ${isSelected ? 'text-brand-200' : 'text-slate-500'}`}>
+                        <p className={`mt-0.5 text-[11px] ${isSelected ? 'text-court-200' : 'text-slate-500'}`}>
                           {fmtMoney(s.price, s.currency)}
                         </p>
                       </button>
@@ -224,8 +223,7 @@ export function Book() {
         </div>
       )}
 
-      <p className="mt-8 flex items-center gap-2 text-xs text-slate-600">
-        <Clock size={13} />
+      <p className="mt-8 text-xs text-slate-600">
         Slots are offered in venue local time (PKT). Booked as {user?.firstName ?? 'you'}, {user?.email ?? ''}.
       </p>
     </div>

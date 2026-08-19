@@ -48,9 +48,9 @@ export function Register() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-14 sm:px-6 animate-fade-in">
+    <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
       <h1 className="page-title">Join Apex Padel</h1>
-      <p className="muted mt-1">One account, instant bookings, zero fees.</p>
+      <p className="text-slate-400 mt-1">One account, instant bookings, zero fees.</p>
 
       <form onSubmit={submit} className="card mt-8 space-y-4 p-6">
         <div className="grid grid-cols-2 gap-3">
@@ -89,7 +89,7 @@ export function Register() {
 
       <p className="mt-6 text-center text-sm text-slate-500">
         Already a member?{' '}
-        <Link to="/login" className="font-semibold text-brand-300 hover:text-brand-200">Sign in</Link>
+        <Link to="/login" className="font-semibold text-court-300 hover:text-court-200">Sign in</Link>
       </p>
     </div>
   );

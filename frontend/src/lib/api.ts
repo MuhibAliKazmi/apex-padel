@@ -197,6 +197,18 @@ export const api = {
       request<PriceRule>(`/pricing/rules/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
     deleteRule: (id: string) => request<void>(`/pricing/rules/${id}`, { method: 'DELETE' }),
   },
+  venue: {
+    info: () =>
+      request<{
+        name: string;
+        tagline: string;
+        phone: string;
+        email: string;
+        address: string;
+        timezone: string;
+        operatingHours: { openTime: string; closeTime: string };
+      }>('/venue'),
+  },
   bookings: {
     create: (payload: { courtId: string; date: string; time: string; durationMinutes: number }, idempotencyKey: string) =>
       request<{ booking: Booking }>('/bookings', {

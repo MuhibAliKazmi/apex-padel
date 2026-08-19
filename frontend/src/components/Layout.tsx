@@ -1,25 +1,22 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
-import { useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../lib/auth';
+import { api } from '../lib/api';
 import { clsx } from 'clsx';
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return clsx(
     'text-sm font-medium transition-colors',
-    isActive ? 'text-brand-300' : 'text-slate-300 hover:text-white',
+    isActive ? 'text-court-300' : 'text-slate-300 hover:text-white',
   );
 }
 
-function Brand() {
+function Wordmark() {
   return (
-    <Link to="/" className="flex items-center gap-2">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500 text-brand-950 text-lg font-black tracking-tighter">
-        A
-      </span>
-      <span className="font-display text-lg font-bold tracking-tight text-white">
-        APEX<span className="text-brand-400">PADEL</span>
-      </span>
+    <Link to="/" className="flex items-baseline gap-1">
+      <span className="font-display text-xl font-bold uppercase tracking-[0.06em] text-white">Apex</span>
+      <span className="font-display text-xl font-bold uppercase tracking-[0.06em] text-court-400">Padel</span>
     </Link>
   );
 }
@@ -27,7 +24,17 @@ function Brand() {
 export function Layout() {
   const { user, isStaff, signOut } = useAuth();
   const [open, setOpen] = useState(false);
+  const [venue, setVenue] = useState<{ tagline?: string; phone?: string; email?: string; address?: string; timezone?: string; name?: string; operatingHours?: { openTime: string; closeTime: string } }>({});
   const navigate = useNavigate();
+
+  useEffect(() => {
+    api.venue
+      .info()
+      .then(setVenue)
+      .catch(() => {
+        /* footer falls back to the brand statement below */
+      });
+  }, []);
 
   const links = (
     <>
@@ -48,19 +55,22 @@ export function Layout() {
       {isStaff && (
         <NavLink
           to="/admin"
-          className="flex items-center gap-1 text-sm font-medium text-amber-300/90 hover:text-amber-200"
+          className="text-sm font-medium text-amber-300/90 transition-colors hover:text-amber-200"
           onClick={() => setOpen(false)}
         >
-          <ShieldCheck size={15} /> Admin
+          Admin
         </NavLink>
       )}
     </>
   );
 
+  const hours = venue.operatingHours
+    ? `${venue.operatingHours.openTime} – ${venue.operatingHours.closeTime}`
+    : '08:00 – 23:00';
+
   const auth = user ? (
     <div className="flex items-center gap-2">
       <Link to="/dashboard" className="btn-outline hidden sm:inline-flex">
-        <LayoutDashboard size={15} />
         {user.firstName}
       </Link>
       <button
@@ -71,7 +81,7 @@ export function Layout() {
         }}
         title="Sign out"
       >
-        <LogOut size={15} />
+        Sign out
       </button>
     </div>
   ) : (
@@ -87,17 +97,17 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-surface/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-surface-3 bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Brand />
+          <Wordmark />
           <nav className="hidden items-center gap-6 md:flex">{links}</nav>
           <div className="hidden md:block">{auth}</div>
-          <button className="md:hidden text-slate-300 p-2" onClick={() => setOpen((v) => !v)} aria-label="Menu">
+          <button className="md:hidden p-2 text-slate-300" onClick={() => setOpen((v) => !v)} aria-label="Menu">
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
         {open && (
-          <div className="border-t border-slate-800 bg-surface-2 px-4 py-4 md:hidden animate-fade-in">
+          <div className="border-t border-surface-3 bg-surface-2 px-4 py-4 md:hidden">
             <nav className="flex flex-col gap-4">{links}</nav>
             <div className="mt-4 flex items-center gap-2">{auth}</div>
           </div>
@@ -106,24 +116,33 @@ export function Layout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      <footer className="border-t border-slate-800/80 py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
+      <footer className="border-t border-surface-3 bg-surface-2/40 py-12">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
           <div>
-            <Brand />
-            <p className="mt-2 max-w-sm text-sm text-slate-500">
-              Four championship padel courts. Premium surface, floodlit nights,
-              club-house service. Booked in under a minute.
+            <Wordmark />
+            <p className="mt-3 max-w-xs text-sm text-slate-400">
+              {venue.tagline ?? 'Four championship padel courts. Premium surface, floodlit nights, club-house service.'}
+            </p>
+            <p className="mt-3 text-sm text-slate-500">
+              Open {hours} ({venue.timezone ?? 'venue local time'})
             </p>
           </div>
           <div className="flex flex-col gap-2 text-sm text-slate-400">
-            <Link to="/courts" className="hover:text-brand-300">Courts</Link>
-            <Link to="/pricing" className="hover:text-brand-300">Pricing</Link>
-            <Link to="/book" className="hover:text-brand-300">Book a court</Link>
+            <Link to="/courts" className="hover:text-court-300">Courts</Link>
+            <Link to="/pricing" className="hover:text-court-300">Pricing</Link>
+            <Link to="/book" className="hover:text-court-300">Book a court</Link>
+            <Link to="/terms" className="hover:text-court-300">Terms</Link>
+            <Link to="/privacy" className="hover:text-court-300">Privacy</Link>
             {isStaff && <Link to="/admin" className="hover:text-amber-200">Admin</Link>}
           </div>
+          <div className="flex flex-col gap-1 text-sm text-slate-400">
+            {venue.phone && <span>Call: {venue.phone}</span>}
+            {venue.email && <span>Email: {venue.email}</span>}
+            {venue.address && <span>{venue.address}</span>}
+          </div>
         </div>
-        <p className="mt-8 text-center text-xs text-slate-600">
-          © {new Date().getFullYear()} Apex Padel Club. All times shown in venue local time.
+        <p className="mt-10 text-center text-xs text-slate-600">
+          © {new Date().getFullYear()} {venue.name ?? 'Apex Padel'}. All times shown in venue local time.
         </p>
       </footer>
     </div>

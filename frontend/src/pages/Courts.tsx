@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarCheck, MapPin, Sparkles, Wifi } from 'lucide-react';
 import { api } from '../lib/api';
 import type { Court } from '../lib/types';
 
@@ -13,29 +12,26 @@ export function Courts() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 animate-fade-in">
+    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <h1 className="page-title">Four courts. One standard.</h1>
-      <p className="muted mt-2 max-w-2xl">
-        Every court is championship-size with premium artificial turf, LED floodlights
-        and a club-house view. Status below is live from the club.
+      <p className="page-sub mt-2 max-w-2xl">
+        Championship-size, premium artificial turf, LED floodlights, club-house view.
+        Court status below is live from the club.
       </p>
 
       {error && <p className="mt-6 text-sm text-rose-400">{error}</p>}
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {courts.map((c) => (
-          <article
-            key={c.id}
-            className="card p-6 transition-colors hover:border-brand-700"
-          >
+          <article key={c.id} className="card p-6">
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="font-display text-2xl font-bold text-white">{c.name}</h2>
-                <p className="muted mt-0.5">Court {c.courtNo}</p>
+                <h2 className="font-display text-2xl font-semibold text-white">{c.name}</h2>
+                <p className="mt-0.5 text-sm text-slate-500">Court {c.courtNo}</p>
               </div>
               {c.status === 'AVAILABLE' ? (
-                <span className="chip bg-emerald-500/15 text-emerald-300">Open</span>
+                <span className="chip border-court-800 bg-court-950/40 text-court-300">Open</span>
               ) : (
-                <span className="chip bg-rose-500/15 text-rose-300">Maintenance</span>
+                <span className="chip border-rose-900 bg-rose-950/30 text-rose-300">Maintenance</span>
               )}
             </div>
 
@@ -43,26 +39,18 @@ export function Courts() {
 
             <div className="mt-4 flex flex-wrap gap-2">
               {c.features.map((f) => (
-                <span key={f} className="chip border border-slate-700 text-slate-300">
-                  {f === 'Wifi' || f === 'Indoor' ? (
-                    f === 'Wifi' ? <Wifi size={12} className="mr-1" /> : <Sparkles size={12} className="mr-1" />
-                  ) : null}
+                <span key={f} className="chip border-surface-3 text-slate-300">
                   {f}
                 </span>
               ))}
               {c.priceMultiplier !== 1 && (
-                <span className="chip border border-amber-700/60 text-amber-300">
-                  ×{c.priceMultiplier}
-                </span>
+                <span className="chip border-amber-800/70 text-amber-300">×{c.priceMultiplier} rate</span>
               )}
             </div>
 
-            <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-4">
-              <p className="muted flex items-center gap-1">
-                <MapPin size={13} /> Main Hall, Apex Club
-              </p>
+            <div className="mt-6 flex items-center justify-between gap-3 border-t border-surface-3 pt-4">
               <Link to="/book" className="btn-primary px-4 py-2 text-xs">
-                <CalendarCheck size={14} /> Book {c.name}
+                Book {c.name}
               </Link>
             </div>
           </article>

@@ -1,38 +1,57 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { api } from '../lib/api';
 
 export function Contact() {
+  const [venue, setVenue] = useState<{
+    phone: string;
+    email: string;
+    address: string;
+    operatingHours: { openTime: string; closeTime: string };
+  } | null>(null);
+
+  useEffect(() => {
+    api.venue.info().then(setVenue).catch(() => setVenue(null));
+  }, []);
+
+  const rows = venue
+    ? [
+        { label: 'Address', value: venue.address },
+        { label: 'Phone', value: venue.phone },
+        { label: 'Email', value: venue.email },
+        { label: 'Hours', value: `${venue.operatingHours.openTime} – ${venue.operatingHours.closeTime}, seven days a week` },
+      ]
+    : [];
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 animate-fade-in">
+    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
       <h1 className="page-title">Talk to the club</h1>
-      <p className="muted mt-2 max-w-2xl">
+      <p className="page-sub mt-2 max-w-2xl">
         Booking a slot is fully online. For private sessions, coaching, corporate
         events or anything else, reach the reception desk directly.
       </p>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2">
-        <div className="card p-6">
-          <p className="label flex items-center gap-2"><MapPin size={13} /> Address</p>
-          <p className="text-sm text-slate-200">Apex Padel Club, Main Hall, Gulshan-e-Iqbal, Karachi</p>
-        </div>
-        <div className="card p-6">
-          <p className="label flex items-center gap-2"><Phone size={13} /> Phone</p>
-          <p className="text-sm text-slate-200">+92 300 1234567</p>
-        </div>
-        <div className="card p-6">
-          <p className="label flex items-center gap-2"><Mail size={13} /> Email</p>
-          <p className="text-sm text-slate-200">play@apexpadel.example</p>
-        </div>
-        <div className="card p-6">
-          <p className="label flex items-center gap-2"><Clock size={13} /> Hours</p>
-          <p className="text-sm text-slate-200">Every day 08:00 – 23:00</p>
-        </div>
-      </div>
+      <dl className="mt-10 grid gap-4 sm:grid-cols-2">
+        {rows.map((r) => (
+          <div key={r.label} className="card p-6">
+            <dt className="label">{r.label}</dt>
+            <dd className="text-sm text-slate-200">{r.value}</dd>
+          </div>
+        ))}
+      </dl>
 
-      <div className="card mt-8 p-8 text-center">
-        <p className="font-display text-xl font-bold text-white">Need a court right now?</p>
-        <p className="muted mt-1">Real-time availability is one click away.</p>
-        <Link to="/book" className="btn-primary mt-4 px-6">Book a court</Link>
+      {!venue && (
+        <div className="card mt-10 p-10 text-center text-slate-400">Loading club details…</div>
+      )}
+
+      <div className="card mt-8 flex flex-col items-start justify-between gap-4 p-8 sm:flex-row sm:items-center">
+        <div>
+          <p className="font-display text-xl font-semibold text-white">Need a court right now?</p>
+          <p className="mt-1 text-sm text-slate-400">Real-time availability is one click away.</p>
+        </div>
+        <Link to="/book" className="btn-primary px-6">
+          Book a court
+        </Link>
       </div>
     </div>
   );

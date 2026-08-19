@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle2, PartyPopper } from 'lucide-react';
 import { api, fmtDateTime, fmtMoney } from '../lib/api';
 import type { Booking } from '../lib/types';
 
@@ -38,51 +37,49 @@ export function BookingConfirmation() {
   const confirmed = booking.status === 'CONFIRMED';
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-16 text-center animate-slide-up">
-      {confirmed ? (
-        <CheckCircle2 size={56} className="mx-auto text-emerald-400" />
-      ) : (
-        <PartyPopper size={56} className="mx-auto text-amber-400" />
-      )}
-      <h1 className="page-title mt-4">
-        {confirmed ? 'Your court is locked in' : 'Booking received'}
+    <div className="mx-auto max-w-lg px-4 py-16">
+      <p className="eyebrow">{confirmed ? 'Confirmed' : 'Booking received'}</p>
+      <h1 className="page-title mt-2">
+        {confirmed ? 'Your court is locked in' : 'Status: ' + booking.status.toLowerCase()}
       </h1>
-      <p className="muted mt-2">
+      <p className="mt-2 text-slate-400">
         {confirmed
-          ? 'Payment confirmed. See you on court!'
-          : `Status is ${booking.status.toLowerCase()} — refreshing in a moment.`}
+          ? 'Payment confirmed. See you on court.'
+          : 'Payment is being verified — this page refreshes in a moment.'}
       </p>
 
-      <div className="card mt-8 space-y-4 p-6 text-left">
-        <div className="flex items-center justify-between">
-          <span className="label mb-0">Reference</span>
-          <span className="font-mono text-sm font-bold text-brand-300">{booking.bookingReference}</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="label mb-0">When</span>
-          <span className="text-sm font-semibold text-white">{fmtDateTime(booking.startTime)}</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="label mb-0">Duration</span>
-          <span className="text-sm text-slate-300">{booking.durationMinutes} minutes</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="label mb-0">Court</span>
-          <span className="text-sm text-slate-300">{booking.court?.name ?? `Court ${booking.courtId.slice(0, 8)}`}</span>
-        </div>
-        <div className="flex items-center justify-between border-t border-slate-800 pt-4">
-          <span className="label mb-0">Paid</span>
-          <span className="text-sm font-bold text-white">{fmtMoney(booking.totalAmount, booking.currency)}</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="label mb-0">Status</span>
-          <span className="chip bg-emerald-500/15 text-emerald-300">{booking.status}</span>
-        </div>
+      <div className="card mt-8 p-6">
+        <dl className="divide-y divide-surface-3">
+          <div className="flex items-center justify-between py-2.5">
+            <dt className="label mb-0">Reference</dt>
+            <dd className="mono-ref text-sm font-semibold text-court-300">{booking.bookingReference}</dd>
+          </div>
+          <div className="flex items-center justify-between py-2.5">
+            <dt className="label mb-0">When</dt>
+            <dd className="text-sm font-semibold text-white">{fmtDateTime(booking.startTime)}</dd>
+          </div>
+          <div className="flex items-center justify-between py-2.5">
+            <dt className="label mb-0">Duration</dt>
+            <dd className="text-sm text-slate-300">{booking.durationMinutes} minutes</dd>
+          </div>
+          <div className="flex items-center justify-between py-2.5">
+            <dt className="label mb-0">Court</dt>
+            <dd className="text-sm text-slate-300">{booking.court?.name ?? `Court ${booking.courtId.slice(0, 8)}`}</dd>
+          </div>
+          <div className="flex items-center justify-between py-2.5">
+            <dt className="label mb-0">Paid</dt>
+            <dd className="text-sm font-bold text-white">{fmtMoney(booking.totalAmount, booking.currency)}</dd>
+          </div>
+          <div className="flex items-center justify-between py-2.5">
+            <dt className="label mb-0">Status</dt>
+            <dd className="chip border-court-900 bg-court-950/30 text-court-300">{booking.status}</dd>
+          </div>
+        </dl>
       </div>
 
-      <div className="mt-8 flex items-center justify-center gap-3">
-        <Link to="/dashboard" className="btn-primary">Go to my bookings</Link>
-        <Link to="/book" className="btn-outline">Book another</Link>
+      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <Link to="/dashboard" className="btn-primary w-full sm:w-auto">Go to my bookings</Link>
+        <Link to="/book" className="btn-outline w-full sm:w-auto">Book another</Link>
       </div>
     </div>
   );

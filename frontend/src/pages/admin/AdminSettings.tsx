@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { Settings } from '../../lib/types';
 
@@ -37,16 +36,14 @@ export function AdminSettings() {
     }
   }
 
-  if (!settings && !error) return <p className="muted">Loading settings…</p>;
+  if (!settings && !error) return <p className="text-slate-400">Loading settings…</p>;
   if (!settings) return <p className="text-sm text-rose-400">{error}</p>;
 
   return (
-    <div className="max-w-2xl animate-fade-in">
+    <div className="max-w-2xl">
       {error && <p className="mb-4 rounded-lg border border-rose-800/60 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">{error}</p>}
       {saved && (
-        <p className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-800/60 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
-          <CheckCircle2 size={15} /> Settings saved. Live from the next request.
-        </p>
+        <p className="alert-success mb-4">Settings saved. Live from the next request.</p>
       )}
 
       <div className="card space-y-5 p-6">

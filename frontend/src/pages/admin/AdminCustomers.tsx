@@ -64,13 +64,14 @@ export function AdminCustomers() {
   }
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative">
-          <Search size={15} className="absolute top-1/2 left-3 -translate-y-1/2 text-slate-500" />
+          <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500" />
           <input
             className="input pl-9 sm:w-72"
             placeholder="Search name or email"
+            aria-label="Search customers"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -78,7 +79,7 @@ export function AdminCustomers() {
             }}
           />
         </div>
-        <p className="muted">{total} customers</p>
+        <p className="text-slate-400">{total} customers</p>
       </div>
 
       {error && <p className="mt-4 rounded-lg border border-rose-800/60 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">{error}</p>}
@@ -150,7 +151,7 @@ export function AdminCustomers() {
         <button className="btn-outline" disabled={page <= 1} onClick={() => load(page - 1)}>
           Previous
         </button>
-        <p className="muted">Page {page} of {Math.max(1, Math.ceil(total / 20))}</p>
+        <p className="text-slate-400">Page {page} of {Math.max(1, Math.ceil(total / 20))}</p>
         <button className="btn-outline" disabled={page * 20 >= total} onClick={() => load(page + 1)}>
           Next
         </button>

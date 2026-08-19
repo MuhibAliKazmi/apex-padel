@@ -11,7 +11,7 @@ function lastNDays(n: number) {
 }
 
 function BarChart({ rows, label }: { rows: ReportRow[]; label: string }) {
-  if (!rows.length) return <p className="muted">No data in range.</p>;
+  if (!rows.length) return <p className="text-slate-400">No data in range.</p>;
   const max = Math.max(...rows.map((r) => r.value), 1);
   return (
     <div className="mt-4 flex h-40 items-end gap-2">
@@ -21,7 +21,7 @@ function BarChart({ rows, label }: { rows: ReportRow[]; label: string }) {
             {label === 'Revenue' ? fmtMoney(r.value) : r.value}
           </span>
           <div
-            className="w-full rounded-t bg-gradient-to-t from-brand-700 to-brand-400 transition-all"
+            className="w-full rounded-t bg-court-500 transition-all"
             style={{ height: `${Math.max(4, (r.value / max) * 100)}%` }}
           />
           <span className="text-[10px] text-slate-600">{r.date ?? r.label ?? ''}</span>
@@ -57,7 +57,7 @@ export function AdminReports() {
   const totalBookings = (bookings ?? []).reduce((s, r) => s + r.value, 0);
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className="space-y-6">
       {error && <p className="rounded-lg border border-rose-800/60 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">{error}</p>}
 
       <div className="flex flex-wrap items-end gap-3">
@@ -91,15 +91,15 @@ export function AdminReports() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card p-6">
           <p className="label">Daily revenue ({range.from} → {range.to})</p>
-          {revenue ? <BarChart rows={revenue} label="Revenue" /> : <p className="muted">Loading…</p>}
+          {revenue ? <BarChart rows={revenue} label="Revenue" /> : <p className="text-slate-400">Loading…</p>}
         </div>
         <div className="card p-6">
           <p className="label">Daily bookings</p>
-          {bookings ? <BarChart rows={bookings} label="Bookings" /> : <p className="muted">Loading…</p>}
+          {bookings ? <BarChart rows={bookings} label="Bookings" /> : <p className="text-slate-400">Loading…</p>}
         </div>
         <div className="card p-6">
           <p className="label">Court utilization % (confirmed minutes ÷ available minutes)</p>
-          {utilization ? <BarChart rows={utilization} label="Utilization" /> : <p className="muted">Loading…</p>}
+          {utilization ? <BarChart rows={utilization} label="Utilization" /> : <p className="text-slate-400">Loading…</p>}
         </div>
         <div className="card p-6">
           <p className="label">Most popular start times (all time)</p>
@@ -110,7 +110,7 @@ export function AdminReports() {
                   <span className="w-16 text-sm font-semibold text-white">{p.label}</span>
                   <div className="h-2.5 flex-1 rounded-full bg-surface-3">
                     <div
-                      className="h-full rounded-full bg-brand-500"
+                      className="h-full rounded-full bg-court-500"
                       style={{ width: `${(p.value / (popular[0]?.value ?? 1)) * 100}%` }}
                     />
                   </div>
@@ -119,7 +119,7 @@ export function AdminReports() {
               ))}
             </div>
           ) : (
-            <p className="muted">Not enough data yet.</p>
+            <p className="text-slate-400">Not enough data yet.</p>
           )}
           {issues && issues.length > 0 && (
             <div className="mt-6 border-t border-slate-800 pt-4">

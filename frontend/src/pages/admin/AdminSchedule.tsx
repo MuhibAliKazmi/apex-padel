@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, Plus, X } from 'lucide-react';
 import { api, fmtMoney, fmtTime24, todayLocal } from '../../lib/api';
 import type { Booking, Court } from '../../lib/types';
 import { useAuth } from '../../lib/auth';
@@ -93,21 +92,21 @@ export function AdminSchedule() {
   }
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <label className="label">Schedule for</label>
           <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </div>
         <button className="btn-primary" onClick={() => setShowManual((v) => !v)}>
-          <Plus size={15} /> Manual booking
+          Manual booking
         </button>
       </div>
 
       {error && <p className="mt-4 rounded-lg border border-rose-800/60 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">{error}</p>}
 
       {showManual && (
-        <div className="card mt-5 p-6 animate-slide-up">
+        <div className="card mt-5 p-6">
           <p className="label">Walk-in / phone / new customer</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
@@ -165,14 +164,14 @@ export function AdminSchedule() {
         </div>
       )}
 
-      {!data && !error && <p className="mt-8 muted">Loading schedule…</p>}
+      {!data && !error && <p className="mt-8 text-slate-400">Loading schedule…</p>}
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         {(data?.courts ?? []).map(({ court, bookings, blocks }) => (
           <div key={court.id} className="card overflow-hidden">
             <div className="flex items-center justify-between border-b border-slate-800 bg-surface-3/50 px-5 py-3">
-              <p className="flex items-center gap-2 font-display font-bold text-white">
-                <CalendarDays size={16} className="text-brand-400" /> {court.name}
+              <p className="font-display font-bold text-white">
+                {court.name}
               </p>
               <span className="chip border border-slate-700 text-slate-300">{court.status === 'AVAILABLE' ? 'Open' : 'Maintenance'}</span>
             </div>
@@ -186,7 +185,7 @@ export function AdminSchedule() {
                     <p className="text-xs text-slate-500">{b.reason ?? 'Maintenance'}</p>
                   </div>
                   <button className="btn-ghost px-2 py-1 text-xs" onClick={() => removeBlock(b.id)}>
-                    <X size={14} /> Unblock
+                    Unblock
                   </button>
                 </div>
               ))}

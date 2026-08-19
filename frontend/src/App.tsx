@@ -6,6 +6,8 @@ import { Pricing } from './pages/Pricing';
 import { Contact } from './pages/Contact';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
+import { Terms } from './pages/Terms';
+import { Privacy } from './pages/Privacy';
 import { Book } from './pages/Book';
 import { BookingConfirmation } from './pages/BookingConfirmation';
 import { Dashboard } from './pages/Dashboard';
@@ -27,6 +29,8 @@ export default function App() {
         <Route path="contact" element={<Contact />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
+        <Route path="terms" element={<Terms />} />
+        <Route path="privacy" element={<Privacy />} />
         <Route
           path="book"
           element={
