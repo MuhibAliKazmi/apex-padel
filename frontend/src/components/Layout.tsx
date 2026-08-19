@@ -1,8 +1,9 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
+import { useTheme } from '../lib/theme';
 import { clsx } from 'clsx';
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
@@ -25,6 +26,7 @@ export function Layout() {
   const { user, isStaff, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [venue, setVenue] = useState<{ tagline?: string; phone?: string; email?: string; address?: string; timezone?: string; name?: string; operatingHours?: { openTime: string; closeTime: string } }>({});
+  const { theme, toggle } = useTheme();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -95,13 +97,27 @@ export function Layout() {
     </div>
   );
 
+  const themeButton = (
+    <button
+      className="btn-ghost p-2"
+      onClick={toggle}
+      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+    >
+      {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+    </button>
+  );
+
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b border-surface-3 bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Wordmark />
           <nav className="hidden items-center gap-6 md:flex">{links}</nav>
-          <div className="hidden md:block">{auth}</div>
+          <div className="flex items-center gap-2">
+            {themeButton}
+            <div className="hidden md:block">{auth}</div>
+          </div>
           <button className="md:hidden p-2 text-slate-300" onClick={() => setOpen((v) => !v)} aria-label="Menu">
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>

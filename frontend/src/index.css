@@ -17,10 +17,57 @@
   --color-surface-2: #151a1f;
   --color-surface-3: #1e2530;
   --color-line: #2b333d;
+  --color-ink: #e6e9ed;
+  --color-onaccent: #0c1a12;
 
   --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
   --font-sans: "Barlow", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+.light {
+  color-scheme: light;
+  --color-surface: #f6f8f4;
+  --color-surface-2: #ffffff;
+  --color-surface-3: #e9eee9;
+  --color-line: #d5dbd4;
+  --color-ink: #17201b;
+  --color-onaccent: #062b12;
+
+  --color-white: #16201a;
+  --color-slate-100: #2a3830;
+  --color-slate-200: #22302a;
+  --color-slate-300: #3c4b43;
+  --color-slate-400: #55635b;
+  --color-slate-500: #6d7b72;
+  --color-slate-600: #87948b;
+  --color-slate-700: #d3dad3;
+  --color-slate-800: #dde3dc;
+  --color-slate-900: #e6ebe4;
+
+  --color-court-200: #15803d;
+  --color-court-300: #15803d;
+  --color-court-400: #16a34a;
+  --color-court-700: #4ade80;
+  --color-court-800: #bbf7d0;
+  --color-court-900: #a7f3c0;
+  --color-court-950: #e0f5e6;
+
+  --color-rose-300: #b91c1c;
+  --color-rose-800: #fecaca;
+  --color-rose-900: #fecdd3;
+  --color-rose-950: #fef2f2;
+
+  --color-emerald-300: #047857;
+  --color-amber-300: #b45309;
+  --color-amber-800: #fde68a;
+  --color-sky-300: #0369a1;
+  --color-violet-400: #7c3aed;
+  --color-rose-200: #9f1239;
 }
 
 html {
@@ -29,7 +76,7 @@ html {
 
 body {
   background-color: var(--color-surface);
-  color: #e6e9ed;
+  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -69,7 +116,7 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-court-500 px-4 py-2.5 text-sm font-semibold text-surface transition-colors hover:bg-court-400 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-court-500 px-4 py-2.5 text-sm font-semibold text-onaccent transition-colors hover:bg-court-400 disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-outline {
     @apply inline-flex items-center justify-center gap-2 rounded-md border border-line px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:border-court-500 hover:text-court-300 disabled:opacity-50 disabled:cursor-not-allowed;
@@ -81,7 +128,7 @@ body {
     @apply inline-flex items-center justify-center gap-2 rounded-md bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-600 disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .card {
-    @apply rounded-lg border border-line bg-surface-2;
+    @apply rounded-lg border border-surface-3 bg-surface-2;
   }
   .input {
     @apply w-full rounded-md border border-line bg-surface-3 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-court-500;
