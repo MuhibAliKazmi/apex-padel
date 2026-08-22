@@ -1,11 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { addDays, api, ApiError, fmtMoney, todayLocal } from '../lib/api';
 import type { AvailabilitySlot, Booking, CourtAvailability } from '../lib/types';
 import { useAuth } from '../lib/auth';
 
 const DURATIONS = [60, 90, 120, 180];
+
+function fmt12(time: string): string {
+  const [h, m] = time.split(':').map(Number);
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  const hour12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  return `${hour12}:${String(m).padStart(2, '0')} ${suffix}`;
+}
 
 function newIdempotencyKey() {
   return `w_${crypto.randomUUID()}`;
@@ -24,6 +31,9 @@ export function Book() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const idempotencyKey = useMemo(() => newIdempotencyKey(), []);
+  const [searchParams] = useSearchParams();
+  const courtNo = searchParams.get('court');
+  const courtRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
   useEffect(() => {
     setError('');
@@ -33,7 +43,15 @@ export function Book() {
     api.availability
       .get(date, duration)
       .then((a) => {
-        if (active) setAvailability(a);
+        if (active) {
+          setAvailability(a);
+          if (courtNo) {
+            const match = a.find((ca) => ca.court.courtNo === Number(courtNo));
+            if (match) {
+              setTimeout(() => courtRefs.current.get(match.court.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+            }
+          }
+        }
       })
       .catch((e) => {
         if (active) setError(e.message);
@@ -171,7 +189,11 @@ export function Book() {
       {availability && (
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {availability.map((a) => (
-            <div key={a.court.id} className="card overflow-hidden">
+            <div
+              key={a.court.id}
+              ref={(el) => { if (el) courtRefs.current.set(a.court.id, el); }}
+              className="card overflow-hidden"
+            >
               <div className="flex items-center justify-between border-b border-surface-3 px-5 py-3.5">
                 <p className="font-display font-semibold text-white">{a.court.name}</p>
                 {a.blocked ? (
@@ -210,7 +232,7 @@ export function Book() {
                         disabled={busy}
                       >
                         <p className="text-xs font-semibold text-white">
-                          {s.startTime.slice(0, 5)}
+                          {fmt12(s.startTime.slice(0, 5))}
                         </p>
                         <p className={`mt-0.5 text-[11px] ${isSelected ? 'text-court-200' : 'text-slate-500'}`}>
                           {fmtMoney(s.price, s.currency)}

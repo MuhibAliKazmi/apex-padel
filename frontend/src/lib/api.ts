@@ -1,7 +1,6 @@
 import type {
   AuthPair,
   Booking,
-  BookingStatusSummary,
   Court,
   CourtAvailability,
   CustomerAdmin,
@@ -9,7 +8,6 @@ import type {
   Paginated,
   PaymentSession,
   PriceRule,
-  ReportRow,
   Settings,
   User,
 } from './types';
@@ -233,7 +231,21 @@ export const api = {
       }),
   },
   admin: {
-    overview: () => request<BookingStatusSummary>('/admin/overview'),
+    overview: () =>
+      request<{
+        date: string;
+        currency: string;
+        revenueToday: number;
+        bookingsToday: number;
+        confirmedToday: number;
+        heldToday: number;
+        cancelledToday: number;
+        paymentIssues: { failedToday: number };
+        unavailableCourts: number;
+        occupancy: Array<{ courtId: string; courtName: string; status: string; until: string | null }>;
+        upcomingBookings: Array<{ id: string; bookingReference: string; startTime: string; courtName: string }>;
+        venue: { openTime: string; closeTime: string; timezone: string };
+      }>('/admin/overview'),
     courts: () =>
       request<{ courts: Court[]; blocks: Array<{ id: string; courtId: string; reason: string | null; startsAt: string; endsAt: string }> }>(
         '/admin/courts',
@@ -270,14 +282,20 @@ export const api = {
       request<Booking>('/admin/bookings', { method: 'POST', body: JSON.stringify(payload) }),
   },
   reports: {
-    revenue: (from: string, to: string) =>
-      request<ReportRow[]>(`/reports/revenue?from=${from}&to=${to}`),
-    bookings: (from: string, to: string) =>
-      request<ReportRow[]>(`/reports/bookings?from=${from}&to=${to}`),
-    utilization: (from: string, to: string) =>
-      request<ReportRow[]>(`/reports/utilization?from=${from}&to=${to}`),
-    popularSlots: () => request<ReportRow[]>('/reports/popular-slots'),
-    paymentIssues: () => request<ReportRow[]>('/reports/payment-issues'),
+    revenue: () =>
+      request<{ today: number; week: number; month: number; byDay: Array<{ label: string; amount: number }> }>('/reports/revenue'),
+    bookings: () =>
+      request<{ total: number; byStatus: Record<string, number>; today: number }>('/reports/bookings'),
+    utilization: (start: string, end: string) =>
+      request<Array<{ courtId: string; courtName: string; bookedMinutes: number; availableMinutes: number; utilizationPercent: number }>>(
+        `/reports/utilization?start=${start}&end=${end}`,
+      ),
+    popularSlots: (days?: number) =>
+      request<Array<{ hour: string; bookings: number }>>(`/reports/popular-slots${days ? `?days=${days}` : ''}`),
+    paymentIssues: () =>
+      request<Array<{ id: string; providerPaymentId: string; status: string; amount: number; currency: string; bookingReference: string | null; updatedAt: string }>>(
+        '/reports/payment-issues',
+      ),
   },
 };
 

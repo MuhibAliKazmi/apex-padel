@@ -40,7 +40,7 @@ export function Contact() {
         </div>
       )}
 
-      <div className="mt-20 grid gap-0 border-t border-surface-3 lg:grid-cols-2" data-reveal>
+      <div className="mt-20 grid gap-0 border-t border-surface-3 lg:grid-cols-2">
         {rows.map((r, i) => (
           <div
             key={r.label}
@@ -57,7 +57,7 @@ export function Contact() {
         ))}
       </div>
 
-      <div className="mt-20 flex flex-col items-start justify-between gap-8 border-t border-surface-3 pt-12 sm:flex-row sm:items-center" data-reveal>
+      <div className="mt-20 flex flex-col items-start justify-between gap-8 border-t border-surface-3 pt-12 sm:flex-row sm:items-center">
         <div>
           <p className="font-display text-3xl font-bold uppercase tracking-tight text-white">
             Need a court right now?

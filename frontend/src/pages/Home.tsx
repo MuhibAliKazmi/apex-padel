@@ -6,37 +6,14 @@ import { api, fmtMoney, todayLocal } from '../lib/api';
 import type { Court } from '../lib/types';
 import { IMG } from '../lib/images';
 import { useReveal } from '../lib/useReveal';
+import courtImg from '../media/padelcourt.jpg';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const FRAMES = [
-  {
-    no: '01',
-    title: 'The serve',
-    caption: 'Four championship courts, booked in seconds. The rest is up to you.',
-  },
-  {
-    no: '02',
-    title: 'The rally',
-    caption: 'Glass walls, premium turf, even lighting. Built so the ball keeps coming back.',
-  },
-  {
-    no: '03',
-    title: 'The point',
-    caption: 'Your slot is held server-side the moment you pick it. Paid and confirmed before you walk in.',
-  },
-  {
-    no: '04',
-    title: 'The match',
-    caption: 'Floodlit until 23:00, seven days a week. Bring your game.',
-  },
-];
 
 export function Home() {
   const root = useReveal<HTMLDivElement>();
   const [courts, setCourts] = useState<Court[]>([]);
   const [nextSlot, setNextSlot] = useState<{ courtName: string; time: string; price: string } | null>(null);
-  const [frameIdx, setFrameIdx] = useState(0);
   const [showSticky, setShowSticky] = useState(false);
 
   useEffect(() => {
@@ -103,24 +80,7 @@ export function Home() {
           );
         });
 
-        const frames = gsap.utils.toArray<HTMLElement>('.game-frame');
-        frames.forEach((f, i) => gsap.set(f, { autoAlpha: i === 0 ? 1 : 0, scale: i === 0 ? 1 : 1.05 }));
 
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '#the-game',
-            start: 'top top',
-            end: '+=260%',
-            pin: true,
-            scrub: 1,
-            anticipatePin: 1,
-          },
-        });
-        for (let i = 1; i < frames.length; i++) {
-          tl.to(frames[i], { autoAlpha: 1, scale: 1, duration: 0.14, ease: 'none' }, i * 0.2 - 0.02)
-            .to(frames[i - 1], { autoAlpha: 0, scale: 1.06, duration: 0.14, ease: 'none' }, i * 0.2)
-            .call(() => setFrameIdx(i), [], i * 0.2);
-        }
       });
 
       mm.add('(max-width: 767px)', () => {
@@ -177,8 +137,6 @@ export function Home() {
     };
   }, []);
 
-  const frame = FRAMES[frameIdx];
-
   return (
     <div ref={root}>
       {/* ── 01 · HERO — full-bleed court at dusk, typography across the image ── */}
@@ -221,69 +179,12 @@ export function Home() {
         </div>
       </section>
 
-      {/* ── 02 · MANIFESTO — paper chapter, line-masked statement ── */}
-      <section className="bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-28 sm:px-6 sm:py-40">
-          <p className="eyebrow" data-rv>01 — The club</p>
-          <h2 className="display-big mt-8">
-            <span className="block overflow-hidden" data-lm><span className="block lm-line">Padel, played</span></span>
-            <span className="block overflow-hidden" data-lm><span className="block lm-line">properly.</span></span>
-          </h2>
-          <div className="mt-12 grid gap-8 lg:grid-cols-2">
-            <p className="max-w-lg text-lg leading-relaxed text-slate-300" data-rv>
-              Apex is four championship courts in one place: premium turf, glass
-              walls, even lighting, and a booking system that holds your slot the
-              second you pick it.
-            </p>
-            <div className="lg:text-right" data-rv>
-              <Link to="/courts" className="btn-outline">
-                View the courts <span className="cta-arrow">→</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 03 · THE GAME — pinned scroll story, forest chapter ── */}
-      <section id="the-game" className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-forest text-dusk">
-        <div className="relative mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
-          <p className="eyebrow">02 — The game</p>
-          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
-            <div>
-              <span className="font-display text-6xl font-extrabold leading-none text-court-400">
-                {frame.no}
-              </span>
-              <h3 className="display-big mt-3 text-dusk">{frame.title}</h3>
-              <p className="mt-4 max-w-sm text-duskm">{frame.caption}</p>
-              <div className="mt-8 flex gap-2">
-                {FRAMES.map((f, i) => (
-                  <span
-                    key={f.no}
-                    className={
-                      'h-px flex-1 transition-colors duration-500 ' +
-                      (i <= frameIdx ? 'bg-court-400' : 'bg-line')
-                    }
-                  />
-                ))}
-              </div>
-            </div>
-            <div className="media-crop relative h-[44vh] min-h-[300px] bg-forest-2">
-              {FRAMES.map((f, i) => (
-                <div key={f.no} className="game-frame">
-                  <img src={IMG.game[i]} alt={f.title} loading="lazy" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ── 04 · THE COURT — the signature court-line draw + live court index ── */}
       <section id="the-court" className="bg-surface">
         <div className="mx-auto max-w-7xl px-4 py-28 sm:px-6">
           <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:items-end">
             <div>
-              <p className="eyebrow" data-rv>03 — The court</p>
+              <p className="eyebrow" data-rv>01 — The court</p>
               <h2 className="display-big mt-8">
                 <span className="block overflow-hidden" data-lm><span className="block lm-line">Four courts.</span></span>
                 <span className="block overflow-hidden" data-lm><span className="block lm-line">Live availability.</span></span>
@@ -314,48 +215,40 @@ export function Home() {
           {courts.length === 0 && (
             <div className="card mt-14 p-10 text-center text-slate-400">Loading courts…</div>
           )}
-          <div className="mt-14 border-t border-surface-3">
-            {courts.map((c, i) => (
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {courts.map((c) => (
               <Link
-                to="/book"
+                to={`/book?court=${c.courtNo}`}
                 key={c.id}
-                className="group grid gap-3 border-b border-surface-3 py-7 transition-colors hover:bg-surface-2/50 sm:grid-cols-[96px_1fr_auto_auto] sm:items-center"
+                className="group relative flex aspect-[3/4] flex-col overflow-hidden rounded-xl border border-surface-3 bg-surface-2 shadow-lg transition duration-300 hover:border-court-600 hover:shadow-court-900/30 hover:shadow-xl"
                 data-rv
               >
-                <div className="relative h-16 w-24 overflow-hidden sm:h-14 sm:w-24">
+                <div className="relative flex-1 overflow-hidden">
                   <img
-                    src={c.imageUrl ?? IMG.courtThumbs[i % IMG.courtThumbs.length]}
+                    src={courtImg}
                     alt={c.name}
                     loading="lazy"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105"
                   />
-                  <span className="absolute bottom-0 left-0 bg-surface/80 px-1.5 py-0.5 font-display text-lg font-extrabold leading-none text-white">
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent transition duration-300 group-hover:from-black/90" />
+                  <span className="pointer-events-none absolute top-3 left-4 font-display text-6xl font-extrabold text-white/15 transition duration-300 group-hover:text-white/25 sm:text-7xl">
                     {String(c.courtNo).padStart(2, '0')}
                   </span>
-                </div>
-                <div>
-                  <p className="font-display text-2xl font-bold uppercase tracking-tight text-white">
-                    {c.name}
-                  </p>
-                  <p className="mt-1 line-clamp-1 text-sm text-slate-500">{c.description}</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {c.features.slice(0, 3).map((f) => (
-                    <span key={f} className="meta">{f}</span>
-                  ))}
-                </div>
-                <div className="flex items-center justify-end gap-4">
-                  <span
-                    className={
-                      'chip ' +
-                      (c.status === 'AVAILABLE'
-                        ? 'border-court-800 bg-court-950/40 text-court-400'
-                        : 'border-rose-900 bg-rose-950/30 text-rose-300')
-                    }
-                  >
-                    {c.status === 'AVAILABLE' ? 'Available today' : 'Maintenance'}
+                  <span className="pointer-events-none absolute top-3 right-3">
+                    {c.status === 'AVAILABLE' ? (
+                      <span className="chip border-court-800 bg-court-950/60 text-court-300 backdrop-blur-sm">Open</span>
+                    ) : (
+                      <span className="chip border-rose-900 bg-rose-950/60 text-rose-300 backdrop-blur-sm">Maintenance</span>
+                    )}
                   </span>
-                  <span className="cta-arrow hidden text-slate-500 transition-colors group-hover:text-court-400 sm:inline">→</span>
+                </div>
+                <div className="relative flex items-center justify-between px-5 py-4">
+                  <h3 className="font-display text-base font-bold uppercase tracking-tight text-white sm:text-lg">
+                    {c.name}
+                  </h3>
+                  <span className="text-xs font-medium text-court-400 transition duration-300 group-hover:text-court-300">
+                    View times <span className="cta-arrow">→</span>
+                  </span>
                 </div>
               </Link>
             ))}
@@ -366,63 +259,29 @@ export function Home() {
         </div>
       </section>
 
-      {/* ── 05 · EXPERIENCE — quiet editorial interlude ── */}
-      <section className="relative overflow-hidden">
-        <div className="media-crop absolute inset-0" data-para>
-          <img src={IMG.experience} alt="Padel players on court" loading="lazy" />
-        </div>
-        <div className="absolute inset-0 bg-surface/60" />
-        <div className="relative mx-auto max-w-7xl px-4 py-36 sm:px-6 sm:py-48">
-          <p className="eyebrow" data-rv>04 — The experience</p>
-          <h2 className="display-big mt-8 max-w-3xl">
-            Come for the game.
-            <br />
-            Stay for the <span className="text-court-400">floodlit night.</span>
-          </h2>
-          <p className="mt-8 max-w-md text-lg text-slate-300" data-rv>
-            Courts open 08:00 to 23:00, every day. Booking takes seconds: pick a
-            slot, pay online, walk in and play.
-          </p>
-        </div>
-      </section>
-
-      {/* ── 06 · BOOKING — dark climax ── */}
+      {/* ── 05 · BOOKING — focused CTA ── */}
       <section id="book" className="bg-forest text-dusk">
-        <div className="mx-auto max-w-7xl px-4 py-32 sm:px-6 sm:py-44">
-          <p className="eyebrow" data-rv>05 — Book</p>
-          <h2 className="display-hero mt-8 text-dusk">
-            <span className="block overflow-hidden" data-lm><span className="block lm-line">Your</span></span>
-            <span className="block overflow-hidden" data-lm><span className="block lm-line">court is</span></span>
-            <span className="block overflow-hidden" data-lm><span className="block lm-line">waiting.</span></span>
+        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32">
+          <h2 className="display-big mt-6">
+            <span className="block overflow-hidden" data-lm><span className="block lm-line">Your court is</span></span>
+            <span className="text-court-400">
+              <span className="block overflow-hidden" data-lm><span className="block lm-line">waiting.</span></span>
+            </span>
           </h2>
 
           {nextSlot && (
-            <div className="mt-12 inline-flex flex-wrap items-center gap-x-6 gap-y-2 border border-dusk/20 px-5 py-4" data-rv>
-              <span className="meta text-court-400">Next free slot today</span>
-              <span className="font-display text-xl font-bold text-dusk">{nextSlot.courtName}</span>
-              <span className="text-dusk">{nextSlot.time}</span>
-              <span className="meta text-dusk">{nextSlot.price}</span>
-            </div>
+            <p className="mt-8 max-w-lg text-lg text-duskm" data-rv>
+              Next available: <span className="font-semibold text-dusk">{nextSlot.courtName}</span> at {nextSlot.time} — {nextSlot.price}
+            </p>
           )}
 
-          <div className="mt-12 flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex gap-10" data-rv>
-              <div>
-                <p className="meta text-duskm">Book</p>
-                <p className="hidden max-w-[220px] text-sm text-duskm">Slot held server-side for the payment window.</p>
-              </div>
-              <div>
-                <p className="meta text-duskm">Pay</p>
-                <p className="hidden max-w-[220px] text-sm text-duskm">Verified online payment — instant confirmation.</p>
-              </div>
-              <div>
-                <p className="meta text-duskm">Play</p>
-                <p className="hidden max-w-[220px] text-sm text-duskm">Walk in, grab a ball, get on court.</p>
-              </div>
-            </div>
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
             <Link to="/book" className="btn-primary px-8 py-4 text-sm" data-rv>
               Book a court <span className="cta-arrow">→</span>
             </Link>
+            <p className="text-sm text-duskm">
+              Slots held server-side. Pay online, walk in and play.
+            </p>
           </div>
         </div>
       </section>

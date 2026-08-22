@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import type { Court } from '../lib/types';
-import { IMG } from '../lib/images';
 import { useReveal } from '../lib/useReveal';
+import courtImg from '../media/padelcourt.jpg';
 
 export function Courts() {
   const [courts, setCourts] = useState<Court[]>([]);
@@ -31,49 +31,48 @@ export function Courts() {
         </div>
       )}
 
-      <section className="mt-20 border-t border-surface-3">
+      <section className="mt-20 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {courts.map((c) => (
-          <div
+          <Link
             key={c.id}
-            className="grid gap-4 border-b border-surface-3 py-9 lg:grid-cols-[140px_1fr_auto] lg:items-center"
-            data-reveal
+            to={`/book?court=${c.courtNo}`}
+            className="group relative flex aspect-[3/4] flex-col overflow-hidden rounded-xl border border-surface-3 bg-surface-2 shadow-lg transition duration-300 hover:border-court-600 hover:shadow-court-900/30 hover:shadow-xl"
           >
-            <span className="font-display text-5xl font-extrabold text-surface-3 sm:text-6xl">
-              {String(c.courtNo).padStart(2, '0')}
-            </span>
-            <div>
-              <div className="flex flex-wrap items-center gap-4">
-                <h2 className="font-display text-3xl font-bold uppercase tracking-tight text-white">
-                  {c.name}
-                </h2>
+            {/* Court image — fills the card */}
+            <div className="relative flex-1 overflow-hidden">
+              <img
+                src={courtImg}
+                alt={c.name}
+                loading="lazy"
+                className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105"
+              />
+              {/* Dark gradient overlay — always on, deepens on hover */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent transition duration-300 group-hover:from-black/90" />
+              {/* Court number — big watermark */}
+              <span className="pointer-events-none absolute top-3 left-4 font-display text-6xl font-extrabold text-white/15 transition duration-300 group-hover:text-white/25 sm:text-7xl">
+                {String(c.courtNo).padStart(2, '0')}
+              </span>
+              {/* Status chip */}
+              <span className="pointer-events-none absolute top-3 right-3">
                 {c.status === 'AVAILABLE' ? (
-                  <span className="chip border-court-800 bg-court-950/40 text-court-400">Open</span>
+                  <span className="chip border-court-800 bg-court-950/60 text-court-300 backdrop-blur-sm">Open</span>
                 ) : (
-                  <span className="chip border-rose-900 bg-rose-950/30 text-rose-300">Maintenance</span>
+                  <span className="chip border-rose-900 bg-rose-950/60 text-rose-300 backdrop-blur-sm">Maintenance</span>
                 )}
-              </div>
-              <p className="mt-2 max-w-2xl text-sm text-slate-400">{c.description}</p>
-              <div className="meta mt-4 flex flex-wrap gap-x-6 gap-y-1">
-                {c.features.map((f) => (
-                  <span key={f}>{f}</span>
-                ))}
-                {c.priceMultiplier !== 1 && <span>×{c.priceMultiplier} rate</span>}
-              </div>
+              </span>
             </div>
-            <div className="lg:text-right">
-              <Link to="/book" className="btn-outline px-5 py-2.5 text-xs">
-                Book {c.name} <span className="cta-arrow">→</span>
-              </Link>
+            {/* Bottom bar — court name + CTA */}
+            <div className="relative flex items-center justify-between px-5 py-4">
+              <h2 className="font-display text-base font-bold uppercase tracking-tight text-white sm:text-lg">
+                {c.name}
+              </h2>
+              <span className="text-xs font-medium text-court-400 transition duration-300 group-hover:text-court-300">
+                View times <span className="cta-arrow">→</span>
+              </span>
             </div>
-          </div>
+          </Link>
         ))}
       </section>
-
-      {courts.length > 0 && (
-        <div className="media-crop relative mt-20 h-[46vh] min-h-[300px]" data-reveal>
-          <img src={IMG.courtsLead} alt="Apex Padel court" loading="lazy" />
-        </div>
-      )}
     </div>
   );
 }

@@ -24,7 +24,16 @@ export function AdminSchedule() {
   const [data, setData] = useState<ScheduleData | null>(null);
   const [error, setError] = useState('');
   const [showManual, setShowManual] = useState(false);
+  const [showBlock, setShowBlock] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [block, setBlock] = useState({
+    courtId: '',
+    startDate: todayLocal(),
+    endDate: todayLocal(),
+    startTime: '08:00',
+    endTime: '23:00',
+    reason: '',
+  });
   const [manual, setManual] = useState({
     courtId: '',
     time: '18:00',
@@ -63,6 +72,31 @@ export function AdminSchedule() {
     }
   }
 
+  async function createBlock() {
+    if (!block.courtId) {
+      setError('Pick a court.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await api.admin.blockCourt({
+        courtId: block.courtId,
+        startDate: block.startDate,
+        endDate: block.endDate,
+        startTime: block.startTime,
+        endTime: block.endTime,
+        reason: block.reason || undefined,
+      });
+      setShowBlock(false);
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function createManual() {
     if (!manual.courtId) {
       setError('Pick a court.');
@@ -98,9 +132,14 @@ export function AdminSchedule() {
           <label className="label">Schedule for</label>
           <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </div>
-        <button className="btn-primary" onClick={() => setShowManual((v) => !v)}>
-          Manual booking
-        </button>
+        <div className="flex gap-2">
+          <button className="btn-outline" onClick={() => { setShowBlock((v) => !v); setShowManual(false); }}>
+            Block court
+          </button>
+          <button className="btn-primary" onClick={() => { setShowManual((v) => !v); setShowBlock(false); }}>
+            Manual booking
+          </button>
+        </div>
       </div>
 
       {error && <p className="mt-4 rounded-lg border border-rose-800/60 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">{error}</p>}
@@ -160,6 +199,51 @@ export function AdminSchedule() {
           </div>
           <p className="mt-3 text-xs text-slate-500">
             If an account with that email exists, the booking attaches to it; otherwise a walk-in customer is created.
+          </p>
+        </div>
+      )}
+
+      {showBlock && (
+        <div className="card mt-5 p-6">
+          <p className="label">Block court for maintenance</p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+              <label className="label">Court</label>
+              <select className="input" value={block.courtId} onChange={(e) => setBlock((b) => ({ ...b, courtId: e.target.value }))}>
+                <option value="">Select court</option>
+                {(data?.courts ?? []).map((c) => (
+                  <option key={c.court.id} value={c.court.id}>{c.court.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="label">Start date</label>
+              <input className="input" type="date" value={block.startDate} onChange={(e) => setBlock((b) => ({ ...b, startDate: e.target.value }))} />
+            </div>
+            <div>
+              <label className="label">End date</label>
+              <input className="input" type="date" value={block.endDate} onChange={(e) => setBlock((b) => ({ ...b, endDate: e.target.value }))} />
+            </div>
+            <div>
+              <label className="label">Start time</label>
+              <input className="input" type="time" value={block.startTime} onChange={(e) => setBlock((b) => ({ ...b, startTime: e.target.value }))} />
+            </div>
+            <div>
+              <label className="label">End time</label>
+              <input className="input" type="time" value={block.endTime} onChange={(e) => setBlock((b) => ({ ...b, endTime: e.target.value }))} />
+            </div>
+            <div>
+              <label className="label">Reason (optional)</label>
+              <input className="input" placeholder="e.g. Maintenance, Event" value={block.reason} onChange={(e) => setBlock((b) => ({ ...b, reason: e.target.value }))} />
+            </div>
+            <div className="flex items-end">
+              <button className="btn-primary w-full" disabled={saving} onClick={createBlock}>
+                {saving ? 'Blocking…' : 'Block court'}
+              </button>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-slate-500">
+            Blocks prevent all bookings during the selected hours. Existing bookings in this window are not affected.
           </p>
         </div>
       )}

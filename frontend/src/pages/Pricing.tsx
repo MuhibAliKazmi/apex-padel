@@ -54,7 +54,7 @@ export function Pricing() {
       {data && (
         <>
           <div className="mt-20 grid gap-12 border-t border-surface-3 pt-12 lg:grid-cols-[1fr_1.2fr]">
-            <div data-reveal>
+            <div>
               <p className="meta">Base rate · per court, per hour</p>
               <p className="mt-4 font-display text-[clamp(4rem,10vw,8rem)] font-extrabold leading-none tracking-tight text-white">
                 {fmtMoney(baseRule?.multiplier ?? 0, data.currency)}
@@ -65,7 +65,7 @@ export function Pricing() {
               </p>
             </div>
 
-            <div className="border-t border-surface-3" data-reveal>
+            <div className="border-t border-surface-3">
               {mods.map((r, i) => (
                 <div
                   key={r.type + r.name}
@@ -88,7 +88,7 @@ export function Pricing() {
             </div>
           </div>
 
-          <div className="mt-16 grid gap-8 border-t border-surface-3 pt-12 lg:grid-cols-2" data-reveal>
+          <div className="mt-16 grid gap-8 border-t border-surface-3 pt-12 lg:grid-cols-2">
             <p className="max-w-lg text-sm leading-relaxed text-slate-300">
               Multipliers combine multiplicatively, and only rules that apply to your
               session count. A 120-minute session on a weekday at 18:00 runs through

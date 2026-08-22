@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
@@ -34,6 +34,7 @@ export function Layout() {
   const { user, isStaff, signOut } = useAuth();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [venue, setVenue] = useState<{ name?: string; tagline?: string; phone?: string; email?: string; address?: string; timezone?: string; operatingHours?: { openTime: string; closeTime: string } }>({});
   const { theme, toggle } = useTheme();
@@ -60,7 +61,15 @@ export function Layout() {
 
   useEffect(() => {
     setOpen(false);
+    setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = () => setMenuOpen(false);
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
+  }, [menuOpen]);
 
   const links = (
     <>
@@ -102,20 +111,52 @@ export function Layout() {
   const ghost = clsx('btn-ghost', overlay ? 'text-duskm hover:text-dusk hover:bg-transparent' : '');
 
   const authRight = user ? (
-    <div className="flex items-center gap-2">
-      <Link to="/dashboard" className="btn-outline hidden px-3 py-2 text-xs sm:inline-flex">
-        {user.firstName}
-      </Link>
+    <div className="relative hidden items-center gap-2 sm:flex">
       <button
-        className={clsx(ghost, 'hidden text-xs md:inline-flex')}
-        onClick={async () => {
-          await signOut();
-          navigate('/');
-        }}
-        title="Sign out"
+        className={clsx(
+          'flex items-center gap-2 rounded-sm border px-3 py-2 text-xs font-semibold transition-colors',
+          overlay
+            ? 'border-dusk/20 text-dusk hover:bg-dusk/10'
+            : 'border-surface-3 text-slate-200 hover:bg-surface-3',
+          menuOpen && (overlay ? 'bg-dusk/10' : 'bg-surface-3'),
+        )}
+        onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }}
       >
-        Sign out
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-court-500/20 text-[10px] font-bold text-court-400">
+          {user.firstName?.charAt(0)?.toUpperCase() ?? 'U'}
+        </span>
+        <span className="hidden md:inline">{user.firstName || 'Account'}</span>
       </button>
+      {menuOpen && (
+        <div className="absolute top-full right-0 z-50 mt-1 w-48 overflow-hidden rounded-md border border-surface-3 bg-surface-2 shadow-lg">
+          <div className="border-b border-surface-3 px-4 py-3">
+            <p className="text-sm font-semibold text-white">{user.firstName} {user.lastName}</p>
+            <p className="mt-0.5 text-xs text-slate-500 truncate">{user.email}</p>
+          </div>
+          <Link
+            to="/dashboard"
+            className="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-300 transition-colors hover:bg-surface-3 hover:text-white"
+            onClick={() => setMenuOpen(false)}
+          >
+            My Bookings
+          </Link>
+          {isStaff && (
+            <Link
+              to="/admin"
+              className="flex items-center gap-2 px-4 py-2.5 text-sm text-amber-300/90 transition-colors hover:bg-surface-3 hover:text-amber-200"
+              onClick={() => setMenuOpen(false)}
+            >
+              Admin panel
+            </Link>
+          )}
+          <button
+            className="flex w-full items-center gap-2 border-t border-surface-3 px-4 py-2.5 text-sm text-slate-300 transition-colors hover:bg-surface-3 hover:text-rose-300"
+            onClick={async () => { setMenuOpen(false); await signOut(); navigate('/'); }}
+          >
+            <LogOut size={14} /> Sign out
+          </button>
+        </div>
+      )}
     </div>
   ) : (
     <div className="hidden items-center gap-2 lg:flex">
@@ -166,17 +207,31 @@ export function Layout() {
             <div className="mt-4 flex flex-col gap-3">
               <Link to="/book" className="btn-primary w-full justify-center">Book a court <span className="cta-arrow">→</span></Link>
               {user ? (
-                <div className="flex gap-2">
-                  <Link to="/dashboard" className="btn-outline flex-1 justify-center">{user.firstName}</Link>
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-3 rounded-md border border-surface-3 px-4 py-3">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-court-500/20 text-sm font-bold text-court-400">
+                      {user.firstName?.charAt(0)?.toUpperCase() ?? 'U'}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-white">{user.firstName} {user.lastName}</p>
+                      <p className="text-xs text-slate-500">{user.email}</p>
+                    </div>
+                  </div>
+                  <Link to="/dashboard" className="btn-outline w-full justify-center">My Bookings</Link>
+                  {isStaff && (
+                    <Link to="/admin" className="btn-outline w-full justify-center border-amber-800/50 text-amber-300/90 hover:border-amber-600 hover:text-amber-200">
+                      Admin panel
+                    </Link>
+                  )}
                   <button
-                    className="btn-ghost"
+                    className="flex w-full items-center justify-center gap-2 rounded-sm border border-surface-3 px-4 py-2.5 text-sm text-slate-300 transition-colors hover:border-rose-800/50 hover:text-rose-300"
                     onClick={async () => {
                       setOpen(false);
                       await signOut();
                       navigate('/');
                     }}
                   >
-                    Sign out
+                    <LogOut size={14} /> Sign out
                   </button>
                 </div>
               ) : (
